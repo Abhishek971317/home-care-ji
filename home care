@@ -1,0 +1,1719 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Patient Home Care - Medical Nursing App</title>
+  <!-- Load Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Load Inter & Noto Sans Devanagari for crisp Hindi/English typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            tealMed: '#0D9488',
+            blueMed: '#0284C7',
+            slateSoft: '#F8FAFC',
+          },
+          fontFamily: {
+            sans: ['Inter', 'Noto Sans Devanagari', 'sans-serif'],
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+    body {
+      font-family: 'Inter', 'Noto Sans Devanagari', sans-serif;
+      background: linear-gradient(135deg, #F0FDFA 0%, #F1F5F9 50%, #F0F9FF 100%);
+      position: relative;
+      margin: 0;
+    }
+    /* Subtle Doctor & Medical Watermark Layer behind the entire canvas */
+    .doctor-bg-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none !important;
+      z-index: 0;
+      overflow: hidden;
+      opacity: 0.08;
+    }
+    /* Soft Doctor Watermark inside Mobile App Frame */
+    .app-doctor-watermark {
+      position: absolute;
+      inset: 0;
+      pointer-events: none !important;
+      z-index: 0;
+      overflow: hidden;
+      opacity: 0.07;
+    }
+    /* Custom scrollbar for mobile frame feel */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    /* Ensure hidden modals never intercept clicks */
+    .hidden {
+      display: none !important;
+    }
+    /* Smooth fade animation */
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade {
+      animation: fadeIn 0.22s ease-out forwards;
+    }
+    button, label, input, select {
+      touch-action: manipulation;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-0 sm:p-4 md:p-6 text-slate-800">
+
+  <!-- Full-Screen Subtle Doctor-Themed Background Watermark -->
+  <div class="doctor-bg-layer" aria-hidden="true">
+    <svg class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <pattern id="medCrossPattern" width="120" height="120" patternUnits="userSpaceOnUse">
+          <path d="M56 30h8v14h14v8H64v14h-8V52H42v-8h14V30z" fill="#0D9488"/>
+          <circle cx="20" cy="95" r="4" fill="#0284C7"/>
+          <path d="M0 95 h10 l4 -12 l6 24 l4 -12 h16" fill="none" stroke="#0D9488" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </pattern>
+      </defs>
+      <rect width="100%" height="100%" fill="url(#medCrossPattern)" />
+    </svg>
+    <svg class="fixed -bottom-6 right-4 w-72 h-72 sm:w-96 sm:h-96 text-[#0D9488]" viewBox="0 0 240 260" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="120" cy="58" r="28" fill="#0D9488" fill-opacity="0.15"/>
+      <path d="M96 48c6-18 42-20 48 0"/>
+      <circle cx="110" cy="55" r="2.2" fill="currentColor" stroke="none"/>
+      <circle cx="130" cy="55" r="2.2" fill="currentColor" stroke="none"/>
+      <path d="M111 67c5 5 13 5 18 0"/>
+      <path d="M110 85v12M130 85v12"/>
+      <path d="M62 245v-82c0-32 22-56 48-66l10 24 10-24c26 10 48 34 48 66v82" fill="#0284C7" fill-opacity="0.12"/>
+      <path d="M104 97l16 42 16-42"/>
+      <path d="M94 106c-12 20-12 46 6 58 14 9 32 9 46-4" stroke="#0284C7" stroke-width="4"/>
+      <circle cx="150" cy="158" r="9" fill="#0284C7" fill-opacity="0.25" stroke="#0284C7" stroke-width="3.5"/>
+      <rect x="78" y="168" width="26" height="24" rx="4"/>
+      <path d="M91 174v12M85 180h12" stroke-width="2.5"/>
+    </svg>
+  </div>
+
+  <!-- Mobile App Frame Wrapper (100dvh single-screen mobile layout) -->
+  <div id="app-shell" class="w-full max-w-[440px] h-[100dvh] max-h-[100dvh] sm:h-[820px] sm:max-h-[92vh] bg-gradient-to-b from-[#F0FDFA] via-white to-[#F0F9FF] sm:rounded-[2.2rem] sm:shadow-2xl sm:border-[6px] sm:border-slate-900/90 flex flex-col overflow-hidden relative z-10">
+
+    <!-- Subtle Doctor Watermark Inside Mobile App Frame -->
+    <div class="app-doctor-watermark" aria-hidden="true">
+      <svg class="absolute -bottom-8 -right-8 w-64 h-64 text-[#0D9488]" viewBox="0 0 240 260" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="120" cy="58" r="28" fill="#0D9488" fill-opacity="0.2"/>
+        <path d="M62 245v-82c0-32 22-56 48-66l10 24 10-24c26 10 48 34 48 66v82" fill="#0284C7" fill-opacity="0.15"/>
+        <path d="M94 106c-12 20-12 46 6 58 14 9 32 9 46-4" stroke="#0284C7" stroke-width="4.5"/>
+        <circle cx="150" cy="158" r="9" stroke="#0284C7" stroke-width="4"/>
+      </svg>
+      <svg class="absolute top-32 left-0 w-full h-14 text-[#0D9488]" viewBox="0 0 400 60" fill="none" stroke="currentColor" stroke-width="2.5">
+        <path d="M0 30 h90 l14 -20 l16 42 l14 -26 l8 4 h110 l14 -16 l12 30 l10 -14 h112" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- 1. INITIAL OTP VERIFICATION LOGIN SCREEN                  -->
+    <!-- ========================================================= -->
+    <div id="loginScreen" class="absolute inset-0 z-40 flex flex-col justify-between px-4 py-3 bg-gradient-to-b from-[#F0FDFA]/95 via-white/95 to-[#F0F9FF]/95 backdrop-blur-sm overflow-hidden">
+      <!-- Top Row: Logo + Quick Skip + Language Switcher -->
+      <div class="flex items-center justify-between gap-2 shrink-0">
+        <div class="flex items-center gap-2">
+          <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-[#0D9488] to-[#0284C7] text-white flex items-center justify-center shadow">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/>
+            </svg>
+          </div>
+          <span class="font-extrabold text-xs text-slate-800" data-i18n="appTitle">Patient Home Care</span>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <button type="button" id="topSkipBtn" class="px-2.5 py-1 rounded-full bg-slate-100 hover:bg-slate-200 border border-slate-300 text-slate-700 text-[11px] font-bold shadow-sm transition cursor-pointer" data-i18n="skipBtn">
+            Skip →
+          </button>
+          <button type="button" id="loginLangBtn" class="px-2.5 py-1 rounded-full bg-teal-50 border border-teal-200 text-[#0D9488] text-[11px] font-bold shadow-sm hover:bg-teal-100 transition cursor-pointer">
+            🌐 <span id="loginLangLabel">EN / हिंदी</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Center Login / OTP Card -->
+      <div class="my-auto py-1 space-y-2.5">
+        <div class="text-center space-y-1">
+          <div class="w-16 h-16 mx-auto rounded-full bg-gradient-to-br from-teal-100 to-sky-100 border-2 border-white shadow-md flex items-center justify-center">
+            <svg class="w-11 h-11 text-[#0D9488]" viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="50" cy="30" r="14" fill="#CCFBF1"/>
+              <circle cx="45" cy="28" r="1.4" fill="currentColor" stroke="none"/>
+              <circle cx="55" cy="28" r="1.4" fill="currentColor" stroke="none"/>
+              <path d="M45 34c3 3 7 3 10 0"/>
+              <path d="M24 88v-18c0-14 10-24 22-26l4 10 4-10c12 2 22 12 22 26v18" fill="#E0F2FE"/>
+              <path d="M39 48c-4 10-3 22 5 26 7 4 15 2 20-4" stroke="#0284C7"/>
+              <circle cx="66" cy="68" r="4" fill="#BAE6FD" stroke="#0284C7"/>
+              <path d="M34 72h8M38 68v8" stroke-width="2.2"/>
+            </svg>
+          </div>
+          <h2 class="text-lg font-extrabold text-slate-800 tracking-tight leading-tight" data-i18n="loginHeading">Secure OTP Login</h2>
+          <p class="text-[11px] text-slate-500 font-medium" data-i18n="loginSubheading">Verified Home Nursing Care • 30-Min Arrival</p>
+        </div>
+
+        <div class="bg-white/95 rounded-2xl p-3 shadow-md border border-teal-100 space-y-2.5">
+          <!-- Role Selector -->
+          <div>
+            <label class="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1" data-i18n="selectRoleLabel">Select Your Role</label>
+            <div class="grid grid-cols-2 gap-1.5">
+              <button type="button" id="loginRolePatient" class="py-2 px-2 rounded-xl border-2 border-[#0D9488] bg-teal-50 text-[#0D9488] text-[11px] font-bold flex items-center justify-center gap-1 transition cursor-pointer">
+                <span>🧑‍⚕️</span> <span data-i18n="patientProfile">Patient Profile</span>
+              </button>
+              <button type="button" id="loginRoleNurse" class="py-2 px-2 rounded-xl border-2 border-slate-200 bg-slate-50 text-slate-600 text-[11px] font-bold flex items-center justify-center gap-1 transition cursor-pointer">
+                <span>🩺</span> <span data-i18n="noProfile">Nursing Officer</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- 10-Digit Mobile Input -->
+          <div>
+            <label class="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1" data-i18n="loginMobileLabel">10-Digit Mobile Number</label>
+            <div class="flex items-center rounded-xl bg-slate-50 border border-slate-200 focus-within:ring-2 focus-within:ring-tealMed/40 overflow-hidden">
+              <span class="px-2.5 py-2 text-xs font-bold text-slate-500 border-r border-slate-200 bg-slate-100">+91</span>
+              <input id="loginMobileInput" type="tel" maxlength="10" inputmode="numeric" placeholder="9876543210" class="flex-1 p-2 bg-transparent text-xs font-semibold tracking-wider focus:outline-none" />
+            </div>
+          </div>
+
+          <!-- Send OTP + Skip Buttons -->
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" id="sendOtpBtn" class="py-2.5 rounded-xl bg-gradient-to-r from-[#0D9488] to-[#0284C7] hover:opacity-95 active:scale-[0.98] text-white text-xs font-bold shadow-md transition cursor-pointer" data-i18n="sendOtpBtn">
+              Send OTP
+            </button>
+            <button type="button" id="skipForNowBtn" class="py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-300 text-slate-700 text-xs font-bold active:scale-[0.98] transition cursor-pointer" data-i18n="skipForNowBtn">
+              Skip for Now →
+            </button>
+          </div>
+
+          <!-- Step 2: 4-Digit OTP Boxes -->
+          <div id="otpStepBox" class="hidden pt-2 border-t border-dashed border-slate-200 space-y-2 animate-fade">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-bold text-slate-700" data-i18n="enterOtpLabel">Enter 4-Digit OTP</span>
+              <span id="resendTimerText" class="text-[10px] font-semibold text-slate-400">Resend in 30s</span>
+            </div>
+
+            <div class="grid grid-cols-4 gap-2">
+              <input type="text" maxlength="1" inputmode="numeric" class="login-otp-digit w-full h-10 text-center text-base font-extrabold rounded-xl bg-slate-50 border-2 border-slate-200 focus:border-[#0D9488] focus:outline-none" />
+              <input type="text" maxlength="1" inputmode="numeric" class="login-otp-digit w-full h-10 text-center text-base font-extrabold rounded-xl bg-slate-50 border-2 border-slate-200 focus:border-[#0D9488] focus:outline-none" />
+              <input type="text" maxlength="1" inputmode="numeric" class="login-otp-digit w-full h-10 text-center text-base font-extrabold rounded-xl bg-slate-50 border-2 border-slate-200 focus:border-[#0D9488] focus:outline-none" />
+              <input type="text" maxlength="1" inputmode="numeric" class="login-otp-digit w-full h-10 text-center text-base font-extrabold rounded-xl bg-slate-50 border-2 border-slate-200 focus:border-[#0D9488] focus:outline-none" />
+            </div>
+
+            <div class="flex items-center justify-between">
+              <button type="button" id="resendOtpBtn" class="hidden text-[10px] font-bold text-[#0284C7] hover:underline cursor-pointer" data-i18n="resendOtpBtn">Resend OTP</button>
+              <button type="button" id="otpStepSkipBtn" class="ml-auto text-[10px] font-bold text-slate-500 hover:text-slate-800 underline cursor-pointer" data-i18n="skipBtn">Skip →</button>
+            </div>
+
+            <button type="button" id="verifyLoginOtpBtn" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.98] text-white text-xs font-bold shadow transition cursor-pointer" data-i18n="verifyContinueBtn">
+              Verify & Continue →
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Footer -->
+      <div class="text-center text-[10px] text-slate-500 font-medium shrink-0">
+        🔒 <span data-i18n="loginFooterNote">100% Verified Nursing Staff • Smooth & Easy Download</span>
+      </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- 2. MAIN APP HEADER                                        -->
+    <!-- ========================================================= -->
+    <header class="bg-gradient-to-r from-[#0D9488] to-[#0284C7] text-white px-3.5 pt-2.5 pb-2 shadow-md z-20 shrink-0 relative">
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <div class="w-8 h-8 rounded-xl bg-white/20 backdrop-blur flex items-center justify-center border border-white/30 shadow-inner">
+            <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/>
+            </svg>
+          </div>
+          <div>
+            <h1 class="font-bold text-sm leading-tight tracking-tight" data-i18n="appTitle">Patient Home Care</h1>
+            <p class="text-[10px] text-teal-50/90 font-medium flex items-center gap-1">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-300 animate-pulse"></span>
+              <span data-i18n="appSubtitle">Nursing Staff Only</span>
+            </p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-1.5">
+          <button type="button" id="langToggle" class="px-2.5 py-1 rounded-full bg-white/20 hover:bg-white/30 active:scale-95 transition border border-white/30 text-[10px] font-bold flex items-center gap-1 shadow-sm cursor-pointer">
+            <span>🌐</span>
+            <span id="langLabel">EN / हिंदी</span>
+          </button>
+          <button type="button" id="logoutBtn" title="Logout" class="px-2.5 py-1 rounded-full bg-rose-500/80 hover:bg-rose-600 active:scale-95 transition border border-white/30 text-[10px] font-bold shadow-sm cursor-pointer" data-i18n="logoutBtn">
+            Logout
+          </button>
+        </div>
+      </div>
+
+      <!-- SLA & Night Charge Indicators -->
+      <div class="flex items-center justify-between gap-2 mt-2">
+        <div class="flex items-center gap-1 bg-white/15 px-2 py-0.5 rounded-full text-[10px] font-semibold border border-white/20">
+          <svg class="w-3 h-3 text-emerald-200" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+          </svg>
+          <span data-i18n="slaBadge">30-Min Arrival SLA</span>
+        </div>
+
+        <button type="button" id="nightToggleBtn" class="flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold transition border border-white/30 bg-white/15 hover:bg-white/25 cursor-pointer">
+          <span id="nightIcon">☀️</span>
+          <span id="nightStatusText" data-i18n="nightOff">Day Rate</span>
+        </button>
+      </div>
+
+      <!-- Dual Profile Switcher: (1) Patient (2) Nursing Officer -->
+      <div id="roleSwitcher" class="grid grid-cols-2 gap-1 bg-black/15 p-1 rounded-xl mt-2">
+        <button type="button" id="tabPatient" class="py-1.5 rounded-lg text-[11px] font-bold transition flex items-center justify-center gap-1 bg-white text-[#0D9488] shadow cursor-pointer">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
+          </svg>
+          <span data-i18n="patientProfile">Patient Profile</span>
+        </button>
+        <button type="button" id="tabNurse" class="py-1.5 rounded-lg text-[11px] font-bold transition flex items-center justify-center gap-1 text-white/90 hover:bg-white/10 cursor-pointer">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-3-3v6m-7 4h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
+          </svg>
+          <span data-i18n="noProfile">Nursing Officer</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- ========================================================= -->
+    <!-- 3. SCROLLABLE MAIN CONTENT                                -->
+    <!-- ========================================================= -->
+    <main class="flex-1 overflow-y-auto no-scrollbar p-3 space-y-3 pb-4 relative z-10">
+
+      <!-- ======================================================= -->
+      <!-- VIEW 1: PATIENT PROFILE                                 -->
+      <!-- ======================================================= -->
+      <section id="patientView" class="space-y-3 animate-fade">
+
+        <!-- Smart Gender Matching Card -->
+        <div class="bg-white rounded-2xl p-3 shadow-sm border border-slate-200/80 flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <p class="text-[11px] font-bold text-slate-800" data-i18n="genderMatchTitle">Smart Gender Matching</p>
+            <p id="genderAssignText" class="text-[10px] text-[#0284C7] font-semibold truncate">Male Patient → Male Nursing Officer (MNO)</p>
+          </div>
+          <div class="flex gap-1 bg-slate-100 p-1 rounded-xl shrink-0">
+            <button type="button" id="btnMale" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-[#0284C7] text-white transition cursor-pointer">Male</button>
+            <button type="button" id="btnFemale" class="px-2.5 py-1 rounded-lg text-[11px] font-bold text-slate-600 transition cursor-pointer">Female</button>
+          </div>
+        </div>
+
+        <!-- Booking Form Card -->
+        <div class="bg-white rounded-2xl p-3.5 shadow-sm border border-slate-200/80 space-y-3">
+          <div class="flex items-center justify-between">
+            <h2 class="text-sm font-bold text-slate-800 flex items-center gap-1.5">
+              <span class="w-2 h-2 rounded-full bg-tealMed"></span>
+              <span data-i18n="bookCareTitle">Book Home Nursing Care</span>
+            </h2>
+            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-teal-50 text-tealMed border border-teal-200" data-i18n="verifiedOnly">Verified NO</span>
+          </div>
+
+          <!-- Patient Help Availability Toggle -->
+          <div class="hidden rounded-xl border border-slate-200 bg-slate-50 p-3 space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <p class="text-xs font-bold text-slate-800">Patient Help Status</p>
+                <p class="text-[10px] text-slate-500">Nursing staff ko batayein ki abhi help chahiye ya nahi.</p>
+              </div>
+              <span id="patientHelpStatusBadge" class="shrink-0 rounded-full bg-slate-200 px-2.5 py-1 text-[10px] font-extrabold text-slate-600">INACTIVE</span>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <button type="button" id="patientHelpActiveBtn" aria-pressed="false" class="rounded-xl border border-emerald-600 bg-emerald-600 py-2.5 text-[11px] font-bold text-white">🟢 Active – Help Needed</button>
+              <button type="button" id="patientHelpInactiveBtn" aria-pressed="true" class="rounded-xl border border-slate-300 bg-white py-2.5 text-[11px] font-bold text-slate-700">⚪ Deactive – Not Needed</button>
+            </div>
+          </div>
+
+          <div id="completionOtpPatientCard" class="hidden rounded-xl border border-amber-200 bg-amber-50 p-3 space-y-1">
+            <p class="text-[11px] font-bold text-amber-800">Treatment Completion OTP</p>
+            <p class="text-[10px] text-amber-700">Nursing staff ko ilaaj poora hone par yeh OTP batayein.</p>
+            <p id="completionOtpPatientCode" class="text-xl font-extrabold tracking-[0.35em] text-amber-900">----</p>
+            <p class="text-[9px] text-amber-700">Demo preview: real SMS OTP ke liye SMS gateway/backend connect karna hoga.</p>
+          </div>
+
+          <!-- (1) Procedure Chips -->
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1.5" data-i18n="procedureLabel">1. Procedure</label>
+            <div class="grid grid-cols-2 gap-1.5" id="procedureChips">
+              <button type="button" data-price="250" data-i18n="proc1" class="proc-chip text-left p-2 rounded-xl text-[10px] font-bold border-2 border-[#0D9488] bg-teal-50 text-[#0D9488] transition cursor-pointer">Injection & Medicine (₹250)</button>
+              <button type="button" data-price="400" data-i18n="proc2" class="proc-chip text-left p-2 rounded-xl text-[10px] font-bold border-2 border-slate-200 bg-slate-50 text-slate-700 transition cursor-pointer">Dressing & Wound (₹400)</button>
+              <button type="button" data-price="200" data-i18n="proc3" class="proc-chip text-left p-2 rounded-xl text-[10px] font-bold border-2 border-slate-200 bg-slate-50 text-slate-700 transition cursor-pointer">BP, Sugar & Vitals (₹200)</button>
+              <button type="button" data-price="600" data-i18n="proc4" class="proc-chip text-left p-2 rounded-xl text-[10px] font-bold border-2 border-slate-200 bg-slate-50 text-slate-700 transition cursor-pointer">Post Operative Care (₹600)</button>
+              <button type="button" data-price="300" data-i18n="proc5" class="proc-chip text-left p-2 rounded-xl text-[10px] font-bold border-2 border-slate-200 bg-slate-50 text-slate-700 transition cursor-pointer">Sampling / Counselling (₹300)</button>
+              <button type="button" data-price="350" data-i18n="proc6" class="proc-chip text-left p-2 rounded-xl text-[10px] font-bold border-2 border-slate-200 bg-slate-50 text-slate-700 transition cursor-pointer">Nebulization etc. (₹350)</button>
+              <button type="button" data-price="300" data-i18n="proc7" class="proc-chip text-left p-2 rounded-xl text-[10px] font-bold border-2 border-slate-200 bg-slate-50 text-slate-700 transition cursor-pointer">Bed Bath / Sponging (₹300)</button>
+              <button type="button" data-price="150" data-i18n="proc8" class="proc-chip text-left p-2 rounded-xl text-[10px] font-bold border-2 border-slate-200 bg-slate-50 text-slate-700 transition cursor-pointer">Oral Hygiene (Mouth Care) (₹150)</button>
+              <button type="button" data-price="150" data-i18n="proc9" class="proc-chip text-left p-2 rounded-xl text-[10px] font-bold border-2 border-slate-200 bg-slate-50 text-slate-700 transition cursor-pointer">Positioning (₹150)</button>
+              <button type="button" data-price="500" data-i18n="proc10" class="proc-chip text-left p-2 rounded-xl text-[10px] font-bold border-2 border-slate-200 bg-slate-50 text-slate-700 transition cursor-pointer">IV Cannulation (₹500)</button>
+              <button type="button" data-price="800" data-i18n="proc11" class="proc-chip text-left p-2 rounded-xl text-[10px] font-bold border-2 border-slate-200 bg-slate-50 text-slate-700 transition cursor-pointer">NG / Ryles Tube Insertion (₹800)</button>
+              <button type="button" data-price="250" data-i18n="proc12" class="proc-chip text-left p-2 rounded-xl text-[10px] font-bold border-2 border-slate-200 bg-slate-50 text-slate-700 transition cursor-pointer">NG Tube Feeding (Gavage) (₹250)</button>
+              <button type="button" data-price="600" data-i18n="proc13" class="proc-chip text-left p-2 rounded-xl text-[10px] font-bold border-2 border-slate-200 bg-slate-50 text-slate-700 transition cursor-pointer">Urinary Catheterization (₹600)</button>
+              <button type="button" data-price="500" data-i18n="proc14" class="proc-chip text-left p-2 rounded-xl text-[10px] font-bold border-2 border-slate-200 bg-slate-50 text-slate-700 transition cursor-pointer">Bladder Irrigation (₹500)</button>
+              <button type="button" data-price="350" data-i18n="proc15" class="proc-chip text-left p-2 rounded-xl text-[10px] font-bold border-2 border-slate-200 bg-slate-50 text-slate-700 transition cursor-pointer">Enema Administration (₹350)</button>
+              <button type="button" data-price="400" data-i18n="proc16" class="proc-chip text-left p-2 rounded-xl text-[10px] font-bold border-2 border-slate-200 bg-slate-50 text-slate-700 transition cursor-pointer">Colostomy Care (₹400)</button>
+              <button type="button" data-price="500" data-i18n="proc17" class="proc-chip text-left p-2 rounded-xl text-[10px] font-bold border-2 border-slate-200 bg-slate-50 text-slate-700 transition cursor-pointer">Suctioning (₹500)</button>
+              <button type="button" data-price="600" data-i18n="proc18" class="proc-chip text-left p-2 rounded-xl text-[10px] font-bold border-2 border-slate-200 bg-slate-50 text-slate-700 transition cursor-pointer">Tracheostomy Care (₹600)</button>
+              <button type="button" data-price="450" data-i18n="proc19" class="proc-chip text-left p-2 rounded-xl text-[10px] font-bold border-2 border-slate-200 bg-slate-50 text-slate-700 transition cursor-pointer">Surgical Dressing (₹450)</button>
+              <button type="button" data-price="500" data-i18n="proc20" class="proc-chip text-left p-2 rounded-xl text-[10px] font-bold border-2 border-slate-200 bg-slate-50 text-slate-700 transition cursor-pointer">Suture / Staple Removal (₹500)</button>
+              <button type="button" data-price="250" data-i18n="proc21" class="proc-chip text-left p-2 rounded-xl text-[10px] font-bold border-2 border-slate-200 bg-slate-50 text-slate-700 transition cursor-pointer">Bandaging (₹250)</button>
+              <button type="button" data-price="150" data-i18n="proc22" class="proc-chip text-left p-2 rounded-xl text-[10px] font-bold border-2 border-slate-200 bg-slate-50 text-slate-700 transition cursor-pointer">Hot / Cold Application (₹150)</button>
+              <button type="button" data-price="250" data-i18n="proc23" class="proc-chip text-left p-2 rounded-xl text-[10px] font-bold border-2 border-slate-200 bg-slate-50 text-slate-700 transition cursor-pointer">Sitz Bath (₹250)</button>
+            </div>
+          </div>
+
+          <!-- Nearby Active Nursing Staff: Patient selects a nurse before booking -->
+          <div id="availableNursesCard" class="rounded-xl border border-teal-200 bg-teal-50/60 p-3 space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <p class="text-xs font-extrabold text-slate-800">Nearby Active Nursing Staff</p>
+                <p class="text-[10px] text-slate-500">Procedure select karein, phir available staff ko choose karein.</p>
+              </div>
+              <span class="text-[10px] font-bold text-emerald-700 bg-emerald-100 px-2 py-1 rounded-full">ACTIVE</span>
+            </div>
+            <div id="nurseChoices" class="space-y-2">
+              <button type="button" class="nurse-choice w-full flex items-center justify-between gap-2 bg-white border-2 border-teal-500 rounded-xl p-2 text-left" data-nurse="Amit Verma" data-gender="M">
+                <span><b class="block text-xs text-slate-800">Amit Verma</b><small class="text-[10px] text-slate-500">Male Nursing Staff • Verified • 1.2 km</small></span>
+                <span class="text-[10px] font-bold text-emerald-700">Active</span>
+              </button>
+              <button type="button" class="nurse-choice w-full flex items-center justify-between gap-2 bg-white border border-slate-200 rounded-xl p-2 text-left" data-nurse="Neha Sharma" data-gender="F">
+                <span><b class="block text-xs text-slate-800">Neha Sharma</b><small class="text-[10px] text-slate-500">Female Nursing Staff • Verified • 2.4 km</small></span>
+                <span class="text-[10px] font-bold text-emerald-700">Active</span>
+              </button>
+            </div>
+            <p id="selectedNurseNote" class="text-[10px] font-semibold text-teal-700">Selected: Amit Verma</p>
+          </div>
+
+          <!-- (2) Patient Name & (3) Mobile + OTP -->
+          <div class="grid grid-cols-1 gap-2.5">
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1" data-i18n="patientNameLabel">2. Patient Name</label>
+              <input id="patientNameInput" type="text" placeholder="e.g. Rajesh Sharma" class="w-full p-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-tealMed/40" />
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1" data-i18n="mobileLabel">3. Mobile Number (OTP System)</label>
+              <div class="flex gap-2">
+                <input id="patientMobileInput" type="tel" maxlength="10" value="9876543210" placeholder="10-digit mobile" class="flex-1 p-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-tealMed/40" />
+                <button type="button" id="patientOtpBtn" class="px-3 py-2 rounded-xl bg-blueMed text-white text-xs font-bold hover:bg-sky-700 active:scale-95 transition shrink-0 cursor-pointer" data-i18n="verifyOtp">Verify OTP</button>
+              </div>
+              <p id="patientOtpBadge" class="hidden text-[11px] text-emerald-600 font-semibold mt-1 flex items-center gap-1">
+                ✅ <span data-i18n="otpVerified">OTP Verified Successfully</span>
+              </p>
+            </div>
+          </div>
+
+          <div class="space-y-2">
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Patient Address</label>
+              <textarea id="patientAddressInput" rows="2" placeholder="House no., street, area, city" class="w-full p-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-tealMed/40"></textarea>
+            </div>
+            <button type="button" id="patientLocationBtn" class="w-full py-2 rounded-xl bg-sky-50 border border-sky-200 text-blueMed text-xs font-bold">📍 Use Current Location</button>
+            <p id="patientLocationStatus" class="text-[10px] text-slate-500">Location booking ke saath attach hogi.</p>
+          </div>
+
+          <!-- (4) Location Distance Slider -->
+          <div class="bg-slate-50 p-3 rounded-xl border border-slate-200/80">
+            <div class="flex items-center justify-between mb-1.5">
+              <label class="text-xs font-semibold text-slate-700" data-i18n="locationLabel">4. Location Distance</label>
+              <span id="distanceValueBadge" class="text-xs font-bold text-tealMed bg-teal-50 px-2 py-0.5 rounded-md border border-teal-200">2.0 km</span>
+            </div>
+            <input id="distanceSlider" type="range" min="0.5" max="15" step="0.5" value="2" class="w-full accent-[#0D9488] cursor-pointer" />
+            <div class="flex justify-between text-[10px] font-medium mt-1">
+              <span class="text-emerald-600 font-semibold" data-i18n="freeDistNote">≤ 2 km: Free Distance</span>
+              <span id="rideStatusNote" class="text-slate-500" data-i18n="extraDistNote">> 2 km: Ride Charges</span>
+            </div>
+          </div>
+
+          <!-- Patient Type Chips -->
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1.5" data-i18n="patientTypeLabel">Patient Type</label>
+            <div class="grid grid-cols-2 gap-1.5 text-[11px]" id="patientTypeChips">
+              <button type="button" data-i18n="typeOld" class="type-chip p-2 rounded-lg border-2 border-[#0D9488] bg-teal-50 text-[#0D9488] font-bold transition cursor-pointer">Old Age</button>
+              <button type="button" data-i18n="typeParalysis" class="type-chip p-2 rounded-lg border-2 border-slate-200 bg-slate-50 text-slate-700 font-semibold transition cursor-pointer">Paralysis</button>
+              <button type="button" data-i18n="typePostOp" class="type-chip p-2 rounded-lg border-2 border-slate-200 bg-slate-50 text-slate-700 font-semibold transition cursor-pointer">After Operation</button>
+              <button type="button" data-i18n="typeBedridden" class="type-chip p-2 rounded-lg border-2 border-slate-200 bg-slate-50 text-slate-700 font-semibold transition cursor-pointer">Bedridden Pt.</button>
+            </div>
+          </div>
+
+          <!-- Duration Selector -->
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1.5" data-i18n="durationLabel">Duration</label>
+            <div class="grid grid-cols-4 gap-1.5" id="durationGroup">
+              <button type="button" data-extra="0" class="dur-btn py-2 px-1 rounded-xl text-[10px] font-bold border-2 bg-teal-50 border-tealMed text-tealMed transition cursor-pointer" data-i18n="dur1">1 Proc.</button>
+              <button type="button" data-extra="150" class="dur-btn py-2 px-1 rounded-xl text-[10px] font-bold border-2 bg-slate-50 border-slate-200 text-slate-600 transition cursor-pointer" data-i18n="dur2">1 Hr</button>
+              <button type="button" data-extra="400" class="dur-btn py-2 px-1 rounded-xl text-[10px] font-bold border-2 bg-slate-50 border-slate-200 text-slate-600 transition cursor-pointer" data-i18n="dur3">3-4 Hr</button>
+              <button type="button" data-extra="750" class="dur-btn py-2 px-1 rounded-xl text-[10px] font-bold border-2 bg-slate-50 border-slate-200 text-slate-600 transition cursor-pointer" data-i18n="dur4">6-8 Hr</button>
+            </div>
+          </div>
+
+          <!-- Medicine & Instrument Available Toggle -->
+          <div class="flex items-center justify-between bg-sky-50/70 p-2.5 rounded-xl border border-sky-100">
+            <div>
+              <p class="text-xs font-bold text-slate-700" data-i18n="medAvailTitle">Medicine & Instrument Available?</p>
+              <p class="text-[10px] text-slate-500" data-i18n="medAvailSub">Confirm if available at home</p>
+            </div>
+            <button type="button" id="medToggleBtn" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-600 text-white transition cursor-pointer">YES</button>
+          </div>
+
+          <!-- Photo Uploads -->
+          <div class="grid grid-cols-2 gap-2">
+            <label class="flex flex-col items-center justify-center p-3 rounded-xl border-2 border-dashed border-slate-300 bg-slate-50 hover:bg-teal-50/50 cursor-pointer transition text-center">
+              <svg class="w-5 h-5 text-blueMed mb-1" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+              </svg>
+              <span class="text-[10px] font-bold text-slate-700" id="rxUploadLabel" data-i18n="uploadRx">5. Dr. Prescription</span>
+              <input id="rxFileInput" type="file" accept="image/*" class="hidden" />
+            </label>
+            <label class="flex flex-col items-center justify-center p-3 rounded-xl border-2 border-dashed border-slate-300 bg-slate-50 hover:bg-teal-50/50 cursor-pointer transition text-center">
+              <svg class="w-5 h-5 text-tealMed mb-1" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/>
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"/>
+              </svg>
+              <span class="text-[10px] font-bold text-slate-700" id="ptProcPhotoLabel" data-i18n="uploadProcPhoto">Procedure Photo</span>
+              <input id="ptProcFileInput" type="file" accept="image/*" class="hidden" />
+            </label>
+          </div>
+        </div>
+
+        <!-- Dynamic Pricing Summary Card -->
+        <div class="bg-white rounded-2xl p-3.5 shadow-sm border border-slate-200/80 space-y-2.5">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500" data-i18n="priceSummaryTitle">Payment Summary</h3>
+          <div class="space-y-1.5 text-xs">
+            <div class="flex justify-between">
+              <span class="text-slate-600" data-i18n="procChargeLabel">Procedure + Duration</span>
+              <span id="sumProcedure" class="font-bold">₹250</span>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-slate-600" data-i18n="rideChargeLabel">Ride Charges (> 2 km)</span>
+              <span id="sumRide" class="font-bold text-emerald-600">FREE</span>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-slate-600" data-i18n="nightChargeLabel">Night Charges (7 PM+)</span>
+              <span id="sumNight" class="font-bold text-slate-500">₹0</span>
+            </div>
+            <div class="border-t border-dashed border-slate-200 pt-2 flex justify-between text-sm font-extrabold text-slate-900">
+              <span data-i18n="totalPayLabel">Total Payable</span>
+              <span id="sumTotal" class="text-tealMed">₹250</span>
+            </div>
+          </div>
+
+          <p class="text-[10px] bg-amber-50 text-amber-800 border border-amber-200 px-2.5 py-1.5 rounded-lg font-semibold" data-i18n="directControlNote">
+            ⚠️ Payment / Control: Direct by app → NO
+          </p>
+
+          <!-- Payment Mode Toggle -->
+          <div class="grid grid-cols-2 gap-2 pt-1">
+            <button type="button" id="payOnlineBtn" class="py-2.5 rounded-xl bg-blueMed hover:bg-sky-700 text-white text-xs font-bold active:scale-95 transition flex items-center justify-center gap-1.5 shadow-sm cursor-pointer">
+              <span>📱</span> <span data-i18n="payOnlineBtn">Online QR</span>
+            </button>
+            <button type="button" id="payCashBtn" class="py-2.5 rounded-xl bg-slate-100 hover:bg-teal-50 text-slate-800 border border-slate-300 text-xs font-bold active:scale-95 transition flex items-center justify-center gap-1.5 shadow-sm cursor-pointer">
+              <span>💵</span> <span data-i18n="payCashBtn">Cash Payment</span>
+            </button>
+          </div>
+
+          <!-- Confirm Booking Button -->
+          <button type="button" id="confirmBookingBtn" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-[#0D9488] to-[#0284C7] hover:opacity-95 text-white text-xs font-bold shadow-md active:scale-95 transition cursor-pointer" data-i18n="confirmBookingBtn">
+            ✓ Confirm Home Care Booking
+          </button>
+
+          <!-- Refused Procedure (20%) & Call/SMS -->
+          <div class="grid grid-cols-2 gap-2 pt-1">
+            <button type="button" id="ptCallSmsBtn" class="py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold transition cursor-pointer" data-i18n="callSmsBtn">
+              📞 Call / SMS (30 min)
+            </button>
+            <button type="button" id="ptRefuseBtn" class="py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 text-[11px] font-bold transition cursor-pointer" data-i18n="refuseBtn">
+              ✕ Refused (20%)
+            </button>
+          </div>
+        </div>
+
+        <!-- Review System Card -->
+        <div class="bg-white rounded-2xl p-3.5 shadow-sm border border-slate-200/80 space-y-2.5">
+          <h3 class="text-xs font-bold text-slate-800" data-i18n="reviewTitle">Rate Nursing Officer Care</h3>
+          <div class="grid grid-cols-3 gap-2">
+            <button type="button" data-rating="Good" class="rev-btn py-2 rounded-xl text-xs font-bold border border-slate-200 bg-slate-50 transition cursor-pointer">Good ⭐</button>
+            <button type="button" data-rating="Better" class="rev-btn py-2 rounded-xl text-xs font-bold border border-slate-200 bg-slate-50 transition cursor-pointer">Better ⭐⭐</button>
+            <button type="button" data-rating="Best" class="rev-btn py-2 rounded-xl text-xs font-bold border border-tealMed bg-teal-50 text-tealMed transition cursor-pointer">Best ⭐⭐⭐</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ======================================================= -->
+      <!-- VIEW 2: NURSING OFFICER (NO) DASHBOARD                  -->
+      <!-- ======================================================= -->
+      <section id="nurseView" class="hidden space-y-3 animate-fade">
+
+        <!-- NO Registration Profile Card -->
+        <div class="bg-white rounded-2xl p-3.5 shadow-sm border border-slate-200/80 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5">
+              <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-tealMed to-blueMed text-white flex items-center justify-center font-extrabold text-sm shadow">
+                NO
+              </div>
+              <div>
+                <h2 class="text-sm font-bold text-slate-800" data-i18n="noCardTitle">Nursing Officer Profile</h2>
+                <p class="text-[11px] text-emerald-600 font-semibold">● Verified & Active</p>
+              </div>
+            </div>
+            <select id="noGenderSelect" class="text-xs font-bold px-2.5 py-1.5 rounded-lg bg-slate-100 border border-slate-200 cursor-pointer">
+              <option value="M">MNO (Male)</option>
+              <option value="F">FNO (Female)</option>
+            </select>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2 text-[11px]">
+            <div class="bg-slate-50 p-2 rounded-xl border border-slate-100">
+              <p class="text-slate-400 font-semibold" data-i18n="noRegLabel">1. Reg. Number</p>
+              <p class="font-bold text-slate-800">MPNRC-84920</p>
+            </div>
+            <div class="bg-slate-50 p-2 rounded-xl border border-slate-100">
+              <p class="text-slate-400 font-semibold" data-i18n="noAadhaarLabel">2. Aadhaar Card</p>
+              <p class="font-bold text-slate-800">XXXX-XXXX-4521</p>
+            </div>
+            <div class="bg-slate-50 p-2 rounded-xl border border-slate-100">
+              <p class="text-slate-400 font-semibold" data-i18n="noExpLabel">3. Hospital Exp.</p>
+              <p class="font-bold text-slate-800">5 Yrs (City Hosp.)</p>
+            </div>
+            <div class="bg-slate-50 p-2 rounded-xl border border-slate-100">
+              <p class="text-slate-400 font-semibold" data-i18n="noDeptLabel">4. Department</p>
+              <p class="font-bold text-slate-800">ICU / Emergency</p>
+            </div>
+          </div>
+          <div class="bg-slate-50 p-2 rounded-xl border border-slate-100 flex justify-between items-center text-[11px]">
+            <span class="text-slate-500 font-semibold" data-i18n="noMobileLabel">5. Mobile: +91 98260-11223</span>
+            <span class="text-tealMed font-bold">Direct Settlement</span>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl p-3.5 shadow-sm border border-slate-200/80 space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <div><p class="text-xs font-bold text-slate-800">Nursing Staff Availability</p><p class="text-[10px] text-slate-500">Active rahenge tabhi nearby jobs milengi.</p></div>
+            <span id="nurseAvailabilityBadge" class="text-[10px] font-extrabold rounded-full px-2.5 py-1 bg-emerald-100 text-emerald-700">ACTIVE</span>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" id="nurseActiveBtn" class="rounded-xl border border-emerald-600 bg-emerald-600 py-2.5 text-[11px] font-bold text-white">🟢 Active</button>
+            <button type="button" id="nurseInactiveBtn" class="rounded-xl border border-slate-300 bg-white py-2.5 text-[11px] font-bold text-slate-700">⚪ Deactive</button>
+          </div>
+        </div>
+
+        <!-- 30-Min Arrival SLA Timer Card -->
+        <div id="activeTimerCard" class="hidden bg-gradient-to-r from-emerald-600 to-tealMed text-white rounded-2xl p-3.5 shadow-md space-y-2.5">
+          <div class="flex items-center justify-between">
+            <div>
+              <p class="text-[11px] font-semibold text-emerald-100" data-i18n="slaTimerTitle">30-Min Arrival SLA Active</p>
+              <p id="slaCountdown" class="text-2xl font-extrabold tracking-wider">30:00</p>
+            </div>
+            <button type="button" id="noVerifyArrivalBtn" class="px-3 py-2 rounded-xl bg-white text-tealMed text-xs font-bold shadow active:scale-95 transition cursor-pointer">
+              Verify Arrival OTP
+            </button>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <label class="py-2 rounded-xl bg-white/20 hover:bg-white/30 text-white text-[11px] font-bold text-center cursor-pointer transition border border-white/30">
+              📷 <span id="noProcPhotoLabel">Upload Photo</span>
+              <input id="noProcFileInput" type="file" accept="image/*" class="hidden" />
+            </label>
+            <button type="button" id="markCompletedBtn" class="py-2 rounded-xl bg-white text-emerald-700 text-[11px] font-bold shadow active:scale-95 transition cursor-pointer">
+              ✓ Mark Completed
+            </button>
+          </div>
+        </div>
+
+        <!-- Patient Help Availability visible to Nursing Staff -->
+        <div class="rounded-2xl border border-slate-200 bg-white p-3.5 shadow-sm space-y-1.5">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <p class="text-xs font-bold text-slate-800">Patient Help Availability</p>
+              <p class="text-[10px] text-slate-500">Patient ke status ke hisaab se update hota hai.</p>
+            </div>
+            <span id="nursePatientHelpBadge" class="rounded-full bg-slate-200 px-2.5 py-1 text-[10px] font-extrabold text-slate-600">INACTIVE</span>
+          </div>
+          <p id="nursePatientHelpMessage" class="text-[11px] font-semibold text-slate-600">Abhi patient ne help request active nahi ki hai.</p>
+        </div>
+
+        <!-- Live Job Requests Feed: visible only while patient help status is ACTIVE -->
+        <div id="jobRequestsSection" class="space-y-2.5 hidden">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 px-1" data-i18n="liveJobsTitle">Live Job Requests</h3>
+
+          <div class="bg-white rounded-2xl p-3.5 shadow-sm border border-teal-200/70 space-y-3">
+            <div class="flex items-start justify-between">
+              <div>
+                <span id="jobGenderBadge" class="inline-block text-[10px] font-bold px-2 py-0.5 rounded-full bg-sky-100 text-blueMed mb-1">Male Pt. → MNO</span>
+                <h4 class="text-sm font-bold text-slate-800" id="jobPatientName">New nearby patient request</h4>
+                <p class="text-xs text-slate-600 font-medium" id="jobProcedureText">Procedure details available after accepting</p>
+                <p id="jobStatusBadge" class="text-[10px] font-bold text-amber-600 mt-1">Status: Pending Acceptance</p>
+              </div>
+              <div class="text-right">
+                <p class="text-sm font-extrabold text-tealMed" id="jobPayout">₹650</p>
+                <p class="text-[10px] text-slate-400">3.5 km away</p>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-2 text-[10px] font-semibold">
+              <span class="bg-emerald-50 text-emerald-700 px-2 py-1 rounded-md border border-emerald-200">✓ Medicine Available</span>
+              <span class="bg-blue-50 text-blue-700 px-2 py-1 rounded-md border border-blue-200">Rx Uploaded</span>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2">
+              <button type="button" id="acceptJobBtn" class="py-2.5 rounded-xl bg-tealMed hover:bg-teal-700 text-white text-xs font-bold active:scale-95 transition shadow-sm cursor-pointer" data-i18n="acceptJobBtn">
+                ✓ Accept Job
+              </button>
+              <button type="button" id="noRefuseBtn" class="py-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 text-xs font-bold transition cursor-pointer" data-i18n="markRefuseBtn">
+                ✕ Refuse (20%)
+              </button>
+            </div>
+
+            <button type="button" id="confirmAcceptedJobBtn" class="hidden w-full py-2.5 rounded-xl bg-emerald-600 text-white text-xs font-bold">Confirm Job & Start Visit</button>
+
+            <div class="grid grid-cols-3 gap-1.5">
+              <button type="button" id="viewPatientDetailsBtn" disabled class="py-2 rounded-xl bg-sky-50 hover:bg-sky-100 text-blueMed border border-sky-200 text-[10px] font-bold transition cursor-pointer opacity-40">
+                👤 Details
+              </button>
+              <button type="button" id="noShowQrBtn" class="py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-[10px] font-bold transition cursor-pointer">
+                📱 QR Pay
+              </button>
+              <button type="button" id="noMsgBtn" class="py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-[10px] font-bold transition cursor-pointer">
+                💬 Message
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- ========================================================= -->
+    <!-- 4. BOTTOM BAR                                             -->
+    <!-- ========================================================= -->
+    <footer class="shrink-0 bg-white/95 backdrop-blur border-t border-slate-200 px-3 py-2 flex items-center justify-between gap-2 z-20 relative">
+      <button type="button" id="bottomMsgBtn" class="flex-1 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold flex items-center justify-center gap-1.5 transition cursor-pointer">
+        <span>💬</span> <span data-i18n="messageSystemBtn">Message System</span>
+      </button>
+      <button type="button" id="bottomCallBtn" class="flex-1 py-2 rounded-xl bg-gradient-to-r from-tealMed to-blueMed text-white text-xs font-bold flex items-center justify-center gap-1.5 shadow active:scale-95 transition cursor-pointer">
+        <span>📞</span> <span data-i18n="quickCallBtn">Call / SMS</span>
+      </button>
+    </footer>
+
+    <!-- ========================================================= -->
+    <!-- 5. MODALS & DRAWERS                                       -->
+    <!-- ========================================================= -->
+
+    <!-- OTP Verification Modal (for Patient mobile / NO arrival) -->
+    <div id="otpModal" class="hidden fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+      <div class="bg-white w-full max-w-xs rounded-2xl p-5 shadow-2xl space-y-3 animate-fade">
+        <h3 class="text-base font-bold text-slate-800 text-center" data-i18n="otpModalTitle">OTP Verification</h3>
+        <p id="otpModalDescription" class="text-xs text-slate-500 text-center" data-i18n="otpModalSub">Enter the 4-digit OTP sent to mobile.</p>
+        <input id="modalOtpInput" type="tel" maxlength="4" inputmode="numeric" value="" placeholder="4-digit OTP" class="w-full p-3 text-center text-lg font-extrabold tracking-widest rounded-xl bg-slate-50 border-2 border-slate-200 focus:border-[#0D9488] focus:outline-none" />
+        <div class="grid grid-cols-2 gap-2">
+          <button type="button" data-close="otpModal" class="py-2.5 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold cursor-pointer">Cancel</button>
+          <button type="button" id="confirmModalOtpBtn" class="py-2.5 rounded-xl bg-tealMed text-white text-xs font-bold cursor-pointer">Verify OTP</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Patient Details Modal (NO Dashboard) -->
+    <div id="patientDetailsModal" class="hidden fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+      <div class="bg-white w-full max-w-xs rounded-2xl p-5 shadow-2xl space-y-3 animate-fade">
+        <h3 class="text-base font-bold text-slate-800 text-center">Patient Details</h3>
+        <div class="space-y-1.5 text-xs bg-slate-50 p-3 rounded-xl border border-slate-200">
+          <p><strong>Name:</strong> <span id="detailPtName">Ramesh Verma</span></p>
+          <p><strong>Type:</strong> Old Age / Home Care</p>
+          <p><strong>Mobile:</strong> +91 98765-43210</p>
+          <p><strong>Distance:</strong> 3.5 km (Ride charges applicable)</p>
+          <p><strong>Procedure:</strong> Dressing & Wound Care (1 Hr)</p>
+          <p><strong>Medicine:</strong> Available at Home ✓</p>
+        </div>
+        <button type="button" data-close="patientDetailsModal" class="w-full py-2.5 rounded-xl bg-tealMed text-white text-xs font-bold cursor-pointer">Close</button>
+      </div>
+    </div>
+
+    <!-- Online Payment QR Code Modal -->
+    <div id="qrModal" class="hidden fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+      <div class="bg-white w-full max-w-xs rounded-2xl p-5 shadow-2xl text-center space-y-3 animate-fade">
+        <h3 class="text-base font-bold text-slate-800" data-i18n="qrModalTitle">Online Payment QR</h3>
+        <p class="text-xs text-slate-500">Scan via PhonePe / GPay / Paytm</p>
+        <div class="mx-auto w-40 h-40 bg-slate-50 p-3 rounded-2xl border-2 border-tealMed flex items-center justify-center">
+          <svg viewBox="0 0 100 100" class="w-full h-full text-slate-900" fill="currentColor">
+            <rect x="5" y="5" width="25" height="25" rx="3" fill="none" stroke="currentColor" stroke-width="5"/>
+            <rect x="12" y="12" width="11" height="11"/>
+            <rect x="70" y="5" width="25" height="25" rx="3" fill="none" stroke="currentColor" stroke-width="5"/>
+            <rect x="77" y="12" width="11" height="11"/>
+            <rect x="5" y="70" width="25" height="25" rx="3" fill="none" stroke="currentColor" stroke-width="5"/>
+            <rect x="12" y="77" width="11" height="11"/>
+            <rect x="40" y="10" width="8" height="8"/><rect x="52" y="18" width="8" height="8"/>
+            <rect x="40" y="40" width="20" height="20" rx="2"/><rect x="10" y="45" width="12" height="10"/>
+            <rect x="70" y="45" width="15" height="10"/><rect x="42" y="72" width="10" height="18"/>
+            <rect x="65" y="70" width="22" height="10"/><rect x="75" y="84" width="12" height="10"/>
+          </svg>
+        </div>
+        <p class="text-lg font-extrabold text-tealMed" id="qrAmountText">₹250</p>
+        <p class="text-[10px] font-semibold text-amber-700 bg-amber-50 p-2 rounded-lg">Direct by app → Nursing Officer (NO)</p>
+        <button type="button" data-close="qrModal" class="w-full py-2.5 rounded-xl bg-tealMed text-white text-xs font-bold cursor-pointer">Done</button>
+      </div>
+    </div>
+
+    <!-- Refused Procedure 20% Modal -->
+    <div id="refuseModal" class="hidden fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+      <div class="bg-white w-full max-w-xs rounded-2xl p-5 shadow-2xl space-y-3 animate-fade">
+        <div class="w-10 h-10 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center mx-auto font-bold text-lg">!</div>
+        <h3 class="text-base font-bold text-slate-800 text-center" data-i18n="refuseModalTitle">Refused Procedure Charge</h3>
+        <p class="text-xs text-slate-600 text-center">
+          As per policy, refusing the procedure after booking applies a <strong>20% charge</strong>.
+        </p>
+        <div class="bg-rose-50 border border-rose-200 rounded-xl p-3 text-center">
+          <p class="text-[11px] text-rose-600 font-semibold">Payable Cancellation Fee (20%)</p>
+          <p id="refuseChargeAmount" class="text-xl font-extrabold text-rose-700">₹50</p>
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <button type="button" data-close="refuseModal" class="py-2.5 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold cursor-pointer">Keep Booking</button>
+          <button type="button" id="confirmRefuseBtn" class="py-2.5 rounded-xl bg-rose-600 text-white text-xs font-bold cursor-pointer">Confirm Refuse</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- In-App Chat Drawer -->
+    <div id="chatDrawer" class="hidden fixed inset-0 bg-black/40 z-50 flex items-end justify-center">
+      <div class="bg-white w-full max-w-[440px] rounded-t-3xl p-4 shadow-2xl h-[60vh] flex flex-col animate-fade">
+        <div class="flex items-center justify-between border-b border-slate-200 pb-2.5">
+          <div>
+            <h3 class="text-sm font-bold text-slate-800">Message System (Patient ↔ NO)</h3>
+            <p class="text-[10px] text-emerald-600 font-semibold">● Online • Within 30-Min SLA</p>
+          </div>
+          <button type="button" data-close="chatDrawer" class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 font-bold cursor-pointer">✕</button>
+        </div>
+        <div id="chatMessages" class="flex-1 overflow-y-auto py-3 space-y-2 text-xs">
+          <div class="bg-slate-100 text-slate-700 p-2.5 rounded-2xl rounded-tl-none max-w-[80%]">
+            Hello! Nursing Officer assigned. I will reach within 30 minutes after call/SMS.
+          </div>
+          <div class="bg-tealMed text-white p-2.5 rounded-2xl rounded-tr-none max-w-[80%] ml-auto">
+            Okay, prescription and medicine are ready at home.
+          </div>
+        </div>
+        <div class="flex gap-2 pt-2 border-t border-slate-100">
+          <input id="chatInput" type="text" placeholder="Type message..." class="flex-1 p-2.5 rounded-xl bg-slate-100 text-xs focus:outline-none focus:ring-2 focus:ring-tealMed" />
+          <button type="button" id="sendChatBtn" class="px-4 rounded-xl bg-tealMed text-white text-xs font-bold cursor-pointer">Send</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="hidden fixed top-5 left-1/2 -translate-x-1/2 bg-slate-900 text-white text-xs font-semibold px-4 py-2.5 rounded-full shadow-xl z-[60] pointer-events-none">
+      Notification
+    </div>
+  </div>
+
+  <!-- Clean Vanilla JavaScript with Explicit DOMContentLoaded Bindings -->
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const translations = {
+        en: {
+          appTitle: "Patient Home Care",
+          appSubtitle: "Nursing Staff Only",
+          slaBadge: "30-Min Arrival SLA",
+          nightOff: "Day Rate",
+          nightOn: "7 PM+ Night (+₹150)",
+          patientProfile: "Patient Profile",
+          noProfile: "Nursing Officer",
+          genderMatchTitle: "Smart Gender Matching",
+          bookCareTitle: "Book Home Nursing Care",
+          verifiedOnly: "Verified NO",
+          procedureLabel: "1. Procedure",
+          patientNameLabel: "2. Patient Name",
+          mobileLabel: "3. Mobile Number (OTP System)",
+          verifyOtp: "Verify OTP",
+          otpVerified: "OTP Verified Successfully",
+          locationLabel: "4. Location Distance",
+          freeDistNote: "≤ 2 km: Free Distance",
+          extraDistNote: "> 2 km: Ride Charges",
+          patientTypeLabel: "Patient Type",
+          typeOld: "Old Age",
+          typeParalysis: "Paralysis",
+          typePostOp: "After Operation",
+          typeBedridden: "Bedridden Pt.",
+          durationLabel: "Duration",
+          dur1: "1 Proc.",
+          dur2: "1 Hr",
+          dur3: "3-4 Hr",
+          dur4: "6-8 Hr",
+          medAvailTitle: "Medicine & Instrument Available?",
+          medAvailSub: "Confirm if available at home",
+          uploadRx: "5. Dr. Prescription",
+          uploadProcPhoto: "Procedure Photo",
+          priceSummaryTitle: "Payment Summary",
+          procChargeLabel: "Procedure + Duration",
+          rideChargeLabel: "Ride Charges (> 2 km)",
+          nightChargeLabel: "Night Charges (7 PM+)",
+          totalPayLabel: "Total Payable",
+          directControlNote: "⚠️ Payment / Control: Direct by app → NO",
+          payOnlineBtn: "Online QR",
+          payCashBtn: "Cash Payment",
+          confirmBookingBtn: "✓ Confirm Home Care Booking",
+          callSmsBtn: "📞 Call / SMS (30 min)",
+          refuseBtn: "✕ Refused (20%)",
+          reviewTitle: "Rate Nursing Officer Care",
+          noCardTitle: "Nursing Officer Profile",
+          noRegLabel: "1. Reg. Number",
+          noAadhaarLabel: "2. Aadhaar Card",
+          noExpLabel: "3. Hospital Exp.",
+          noDeptLabel: "4. Department",
+          noMobileLabel: "5. Mobile: +91 98260-11223",
+          slaTimerTitle: "30-Min Arrival SLA Active",
+          liveJobsTitle: "Live Job Requests",
+          acceptJobBtn: "✓ Accept Job",
+          markRefuseBtn: "✕ Refuse (20%)",
+          messageSystemBtn: "Message System",
+          quickCallBtn: "Call / SMS",
+          otpModalTitle: "OTP Verification",
+          otpModalSub: "Enter the 4-digit OTP sent to mobile (Demo: 1234).",
+          qrModalTitle: "Online Payment QR",
+          refuseModalTitle: "Refused Procedure Charge",
+          proc1: "Injection & Medicine (₹250)",
+          proc2: "Dressing & Wound (₹400)",
+          proc3: "BP, Sugar & Vitals (₹200)",
+          proc4: "Post Operative Care (₹600)",
+          proc5: "Sampling / Counselling (₹300)",
+          proc6: "Nebulization etc. (₹350)",
+          proc7: "Bed Bath / Sponging (₹300)",
+          proc8: "Oral Hygiene (Mouth Care) (₹150)",
+          proc9: "Positioning (₹150)",
+          proc10: "IV Cannulation (₹500)",
+          proc11: "NG / Ryles Tube Insertion (₹800)",
+          proc12: "NG Tube Feeding (Gavage) (₹250)",
+          proc13: "Urinary Catheterization (₹600)",
+          proc14: "Bladder Irrigation (₹500)",
+          proc15: "Enema Administration (₹350)",
+          proc16: "Colostomy Care (₹400)",
+          proc17: "Suctioning (₹500)",
+          proc18: "Tracheostomy Care (₹600)",
+          proc19: "Surgical Dressing (₹450)",
+          proc20: "Suture / Staple Removal (₹500)",
+          proc21: "Bandaging (₹250)",
+          proc22: "Hot / Cold Application (₹150)",
+          proc23: "Sitz Bath (₹250)",
+          loginHeading: "Secure OTP Login",
+          loginSubheading: "Verified Home Nursing Care • 30-Min Arrival",
+          selectRoleLabel: "Select Your Role",
+          loginMobileLabel: "10-Digit Mobile Number",
+          sendOtpBtn: "Send OTP",
+          enterOtpLabel: "Enter 4-Digit OTP",
+          resendOtpBtn: "Resend OTP",
+          verifyContinueBtn: "Verify & Continue →",
+          loginFooterNote: "100% Verified Nursing Staff • Smooth & Easy Download",
+          logoutBtn: "Logout",
+          skipBtn: "Skip →",
+          skipForNowBtn: "Skip for Now →"
+        },
+        hi: {
+          appTitle: "पेशेंट होम केयर",
+          appSubtitle: "केवल नर्सिंग स्टाफ",
+          slaBadge: "30 मिनट में पहुँचें",
+          nightOff: "दिन का रेट",
+          nightOn: "रात 7 बजे+ (+₹150)",
+          patientProfile: "मरीज प्रोफाइल",
+          noProfile: "नर्सिंग ऑफिसर",
+          genderMatchTitle: "स्मार्ट जेंडर मैचिंग",
+          bookCareTitle: "होम नर्सिंग केयर बुक करें",
+          verifiedOnly: "वेरिफाइड NO",
+          procedureLabel: "1. प्रोसीजर चुनें",
+          patientNameLabel: "2. मरीज का नाम",
+          mobileLabel: "3. मोबाइल नंबर (OTP सिस्टम)",
+          verifyOtp: "OTP वेरिफाई",
+          otpVerified: "OTP सफलतापूर्वक वेरिफाई हुआ",
+          locationLabel: "4. लोकेशन दूरी (किमी)",
+          freeDistNote: "≤ 2 किमी: फ्री दूरी",
+          extraDistNote: "> 2 किमी: राइड चार्ज",
+          patientTypeLabel: "मरीज का प्रकार",
+          typeOld: "बुजुर्ग (Old Age)",
+          typeParalysis: "लकवा (Paralysis)",
+          typePostOp: "ऑपरेशन के बाद",
+          typeBedridden: "लंबे समय से बेड पर",
+          durationLabel: "अवधि (समय)",
+          dur1: "1 प्रोसीजर",
+          dur2: "1 घंटा",
+          dur3: "3-4 घंटे",
+          dur4: "6-8 घंटे",
+          medAvailTitle: "दवाई और उपकरण उपलब्ध हैं?",
+          medAvailSub: "घर पर उपलब्ध होने की पुष्टि करें",
+          uploadRx: "5. डॉक्टर प्रिस्क्रिप्शन",
+          uploadProcPhoto: "प्रोसीजर फोटो",
+          priceSummaryTitle: "पेमेंट विवरण",
+          procChargeLabel: "प्रोसीजर + समय",
+          rideChargeLabel: "राइड चार्ज (> 2 किमी)",
+          nightChargeLabel: "नाइट चार्ज (7 PM+)",
+          totalPayLabel: "कुल देय राशि",
+          directControlNote: "⚠️ पेमेंट / कंट्रोल: डायरेक्ट ऐप → NO",
+          payOnlineBtn: "ऑनलाइन QR",
+          payCashBtn: "कैश पेमेंट",
+          confirmBookingBtn: "✓ होम केयर बुकिंग कन्फर्म करें",
+          callSmsBtn: "📞 कॉल / SMS (30 मिनट)",
+          refuseBtn: "✕ मना किया (20%)",
+          reviewTitle: "नर्सिंग ऑफिसर के काम को रेट करें",
+          noCardTitle: "नर्सिंग ऑफिसर प्रोफाइल",
+          noRegLabel: "1. रजिस्ट्रेशन नंबर",
+          noAadhaarLabel: "2. आधार कार्ड",
+          noExpLabel: "3. हॉस्पिटल अनुभव",
+          noDeptLabel: "4. विभाग (Dept.)",
+          noMobileLabel: "5. मोबाइल: +91 98260-11223",
+          slaTimerTitle: "30-मिनट पहुँच टाइमर चालू",
+          liveJobsTitle: "नए जॉब रिक्वेस्ट",
+          acceptJobBtn: "✓ जॉब स्वीकार करें",
+          markRefuseBtn: "✕ मना करें (20%)",
+          messageSystemBtn: "मैसेज सिस्टम",
+          quickCallBtn: "कॉल / SMS",
+          otpModalTitle: "OTP वेरिफिकेशन",
+          otpModalSub: "मोबाइल पर आया 4-अंकों का OTP डालें (डेमो: 1234)।",
+          qrModalTitle: "ऑनलाइन पेमेंट QR कोड",
+          refuseModalTitle: "प्रोसीजर मना करने का चार्ज",
+          proc1: "इंजेक्शन और दवाई (₹250)",
+          proc2: "ड्रेसिंग और घाव (₹400)",
+          proc3: "BP, शुगर व वाइटल (₹200)",
+          proc4: "ऑपरेशन के बाद देखभाल (₹600)",
+          proc5: "सैंपलिंग / काउंसलिंग (₹300)",
+          proc6: "नेबुलाइज़ेशन आदि (₹350)",
+          proc7: "बेड बाथ / स्पंजिंग (₹300)",
+          proc8: "मुंह की सफाई (ओरल हाइजीन) (₹150)",
+          proc9: "मरीज की पोजिशन बदलना (₹150)",
+          proc10: "IV कैनुला लगाना (₹500)",
+          proc11: "नाक से पेट तक NG ट्यूब डालना (₹800)",
+          proc12: "NG ट्यूब से तरल भोजन देना (₹250)",
+          proc13: "यूरिनरी कैथेटर लगाना (₹600)",
+          proc14: "ब्लैडर इरिगेशन (₹500)",
+          proc15: "एनिमा देना (₹350)",
+          proc16: "कोलोस्टॉमी की देखभाल (₹400)",
+          proc17: "सक्शनिंग (₹500)",
+          proc18: "ट्रेकियोस्टॉमी की देखभाल (₹600)",
+          proc19: "सर्जिकल ड्रेसिंग (₹450)",
+          proc20: "टांके / स्टेपल निकालना (₹500)",
+          proc21: "पट्टी बांधना (₹250)",
+          proc22: "गर्म / ठंडी सिकाई (₹150)",
+          proc23: "सिट्ज बाथ (₹250)",
+          loginHeading: "सुरक्षित OTP लॉगिन",
+          loginSubheading: "वेरिफाइड होम नर्सिंग केयर • 30 मिनट में पहुँचें",
+          selectRoleLabel: "अपनी प्रोफाइल चुनें",
+          loginMobileLabel: "10-अंकों का मोबाइल नंबर",
+          sendOtpBtn: "OTP भेजें",
+          enterOtpLabel: "4-अंकों का OTP डालें",
+          resendOtpBtn: "OTP दोबारा भेजें",
+          verifyContinueBtn: "वेरिफाई करें और आगे बढ़ें →",
+          loginFooterNote: "100% वेरिफाइड नर्सिंग स्टाफ • स्मूथ व आसान डाउनलोड",
+          logoutBtn: "लॉगआउट",
+          skipBtn: "स्किप →",
+          skipForNowBtn: "अभी स्किप करें →"
+        }
+      };
+
+      // App State
+      let currentLang = 'en';
+      let isNightMode = false;
+      let procedurePrice = 250;
+      let durationExtra = 0;
+      let patientGender = 'M';
+      let medAvailable = true;
+      let totalAmount = 250;
+      let otpTarget = 'patient';
+      let completionOtp = null;
+      let timerInterval = null;
+      let selectedLoginRole = 'patient';
+      let generatedDemoOtp = '4821';
+      let resendInterval = null;
+      let toastTimeout = null;
+
+      // Helpers
+      const byId = (id) => document.getElementById(id);
+
+      function showToast(msg) {
+        const t = byId('toast');
+        if (!t) return;
+        t.textContent = msg;
+        t.classList.remove('hidden');
+        if (toastTimeout) clearTimeout(toastTimeout);
+        toastTimeout = setTimeout(() => t.classList.add('hidden'), 2600);
+      }
+
+      function closeModal(id) {
+        const el = byId(id);
+        if (el) el.classList.add('hidden');
+      }
+
+      function openModal(id) {
+        const el = byId(id);
+        if (el) el.classList.remove('hidden');
+      }
+
+      function toggleLanguage() {
+        currentLang = currentLang === 'en' ? 'hi' : 'en';
+        document.querySelectorAll('[data-i18n]').forEach((el) => {
+          const key = el.getAttribute('data-i18n');
+          if (translations[currentLang][key]) {
+            el.textContent = translations[currentLang][key];
+          }
+        });
+        const labelText = currentLang === 'en' ? 'EN / हिंदी' : 'हिंदी / EN';
+        byId('langLabel').textContent = labelText;
+        byId('loginLangLabel').textContent = labelText;
+        byId('nightStatusText').textContent = isNightMode
+          ? translations[currentLang].nightOn
+          : translations[currentLang].nightOff;
+        updateGenderText();
+      }
+
+      function setLoginRole(role) {
+        selectedLoginRole = role;
+        const pBtn = byId('loginRolePatient');
+        const nBtn = byId('loginRoleNurse');
+        if (role === 'patient') {
+          pBtn.className = "py-2 px-2 rounded-xl border-2 border-[#0D9488] bg-teal-50 text-[#0D9488] text-[11px] font-bold flex items-center justify-center gap-1 transition cursor-pointer";
+          nBtn.className = "py-2 px-2 rounded-xl border-2 border-slate-200 bg-slate-50 text-slate-600 text-[11px] font-bold flex items-center justify-center gap-1 transition cursor-pointer";
+        } else {
+          nBtn.className = "py-2 px-2 rounded-xl border-2 border-[#0D9488] bg-teal-50 text-[#0D9488] text-[11px] font-bold flex items-center justify-center gap-1 transition cursor-pointer";
+          pBtn.className = "py-2 px-2 rounded-xl border-2 border-slate-200 bg-slate-50 text-slate-600 text-[11px] font-bold flex items-center justify-center gap-1 transition cursor-pointer";
+        }
+      }
+
+      const PATIENT_HELP_STATUS_KEY = 'patientHomeCareHelpStatus';
+      let patientHelpIsActive = localStorage.getItem(PATIENT_HELP_STATUS_KEY) === 'active';
+
+      function renderPatientHelpStatus() {
+        const patientBadge = byId('patientHelpStatusBadge');
+        const nurseBadge = byId('nursePatientHelpBadge');
+        const nurseMessage = byId('nursePatientHelpMessage');
+        const activeBtn = byId('patientHelpActiveBtn');
+        const inactiveBtn = byId('patientHelpInactiveBtn');
+        const jobRequestsSection = byId('jobRequestsSection');
+
+        // Nursing Staff ke Live Job Requests sirf ACTIVE patient par dikhayein.
+        jobRequestsSection.classList.toggle('hidden', !patientHelpIsActive);
+
+        if (patientHelpIsActive) {
+          patientBadge.textContent = 'ACTIVE';
+          patientBadge.className = 'shrink-0 rounded-full bg-emerald-100 px-2.5 py-1 text-[10px] font-extrabold text-emerald-700';
+          nurseBadge.textContent = 'ACTIVE • HELP NEEDED';
+          nurseBadge.className = 'rounded-full bg-emerald-100 px-2.5 py-1 text-[10px] font-extrabold text-emerald-700';
+          nurseMessage.textContent = 'Patient ko nursing help chahiye. Patient se contact karke request confirm karein.';
+          activeBtn.setAttribute('aria-pressed', 'true');
+          activeBtn.className = 'rounded-xl border border-emerald-700 bg-emerald-700 py-2.5 text-[11px] font-bold text-white ring-2 ring-emerald-200';
+          inactiveBtn.setAttribute('aria-pressed', 'false');
+          inactiveBtn.className = 'rounded-xl border border-slate-300 bg-white py-2.5 text-[11px] font-bold text-slate-700';
+        } else {
+          patientBadge.textContent = 'INACTIVE';
+          patientBadge.className = 'shrink-0 rounded-full bg-slate-200 px-2.5 py-1 text-[10px] font-extrabold text-slate-600';
+          nurseBadge.textContent = 'INACTIVE';
+          nurseBadge.className = 'rounded-full bg-slate-200 px-2.5 py-1 text-[10px] font-extrabold text-slate-600';
+          nurseMessage.textContent = 'Abhi patient ne help request active nahi ki hai.';
+          activeBtn.setAttribute('aria-pressed', 'false');
+          activeBtn.className = 'rounded-xl border border-emerald-600 bg-emerald-600 py-2.5 text-[11px] font-bold text-white';
+          inactiveBtn.setAttribute('aria-pressed', 'true');
+          inactiveBtn.className = 'rounded-xl border border-yellow-500 bg-yellow-400 py-2.5 text-[11px] font-bold text-yellow-950 ring-2 ring-yellow-200 shadow-sm';
+        }
+      }
+
+      function setPatientHelpStatus(isActive) {
+        patientHelpIsActive = isActive;
+        localStorage.setItem(PATIENT_HELP_STATUS_KEY, isActive ? 'active' : 'inactive');
+        renderPatientHelpStatus();
+        showToast(isActive ? 'Help request ACTIVE kar di gayi hai.' : 'Help request DEACTIVE kar di gayi hai.');
+      }
+
+      function switchProfile(profile) {
+        const pView = byId('patientView');
+        const nView = byId('nurseView');
+        const tPat = byId('tabPatient');
+        const tNur = byId('tabNurse');
+
+        if (profile === 'patient') {
+          pView.classList.remove('hidden');
+          nView.classList.add('hidden');
+          tPat.className = "py-1.5 rounded-lg text-[11px] font-bold transition flex items-center justify-center gap-1 bg-white text-[#0D9488] shadow cursor-pointer";
+          tNur.className = "py-1.5 rounded-lg text-[11px] font-bold transition flex items-center justify-center gap-1 text-white/90 hover:bg-white/10 cursor-pointer";
+        } else {
+          pView.classList.add('hidden');
+          nView.classList.remove('hidden');
+          tNur.className = "py-1.5 rounded-lg text-[11px] font-bold transition flex items-center justify-center gap-1 bg-white text-[#0D9488] shadow cursor-pointer";
+          tPat.className = "py-1.5 rounded-lg text-[11px] font-bold transition flex items-center justify-center gap-1 text-white/90 hover:bg-white/10 cursor-pointer";
+        }
+      }
+
+      function skipOtpLogin() {
+        if (resendInterval) clearInterval(resendInterval);
+        byId('loginScreen').classList.add('hidden');
+        switchProfile(selectedLoginRole);
+        showToast(currentLang === 'hi' ? 'डैशबोर्ड खुल गया।' : 'OTP skipped. Dashboard opened.');
+      }
+
+      function sendLoginOtp() {
+        const mobile = byId('loginMobileInput').value.replace(/\D/g, '');
+        if (mobile.length !== 10) {
+          showToast(currentLang === 'hi' ? 'कृपया 10-अंकों का सही मोबाइल नंबर डालें' : 'Please enter a valid 10-digit mobile number');
+          return;
+        }
+        generatedDemoOtp = String(Math.floor(1000 + Math.random() * 9000));
+        byId('otpStepBox').classList.remove('hidden');
+        const digits = document.querySelectorAll('.login-otp-digit');
+        digits.forEach((d) => { d.value = ''; });
+        if (digits[0]) digits[0].focus();
+        showToast(`Demo OTP: ${generatedDemoOtp}`);
+
+        let left = 30;
+        const timerTxt = byId('resendTimerText');
+        const resendBtn = byId('resendOtpBtn');
+        resendBtn.classList.add('hidden');
+        timerTxt.classList.remove('hidden');
+        timerTxt.textContent = `Resend in ${left}s`;
+        if (resendInterval) clearInterval(resendInterval);
+        resendInterval = setInterval(() => {
+          left -= 1;
+          if (left <= 0) {
+            clearInterval(resendInterval);
+            timerTxt.classList.add('hidden');
+            resendBtn.classList.remove('hidden');
+          } else {
+            timerTxt.textContent = `Resend in ${left}s`;
+          }
+        }, 1000);
+      }
+
+      function verifyLoginOtp() {
+        const entered = Array.from(document.querySelectorAll('.login-otp-digit')).map((d) => d.value.trim()).join('');
+        if (entered.length !== 4) {
+          showToast(currentLang === 'hi' ? 'कृपया 4-अंकों का OTP डालें' : 'Please enter the 4-digit OTP');
+          return;
+        }
+        if (entered !== generatedDemoOtp && entered !== '4821' && entered !== '1234') {
+          showToast(`Invalid OTP! Demo OTP: ${generatedDemoOtp}`);
+          return;
+        }
+        if (resendInterval) clearInterval(resendInterval);
+        byId('loginScreen').classList.add('hidden');
+        switchProfile(selectedLoginRole);
+        showToast(currentLang === 'hi' ? 'लॉगिन सफल! स्वागत है।' : 'OTP Verified! Welcome.');
+      }
+
+      function logoutToOtp() {
+        if (resendInterval) clearInterval(resendInterval);
+        byId('otpStepBox').classList.add('hidden');
+        document.querySelectorAll('.login-otp-digit').forEach((d) => { d.value = ''; });
+        byId('loginScreen').classList.remove('hidden');
+        showToast(currentLang === 'hi' ? 'आप लॉगआउट हो गए हैं।' : 'Logged out successfully.');
+      }
+
+      function updateGenderText() {
+        const el = byId('genderAssignText');
+        if (!el) return;
+        if (patientGender === 'M') {
+          el.textContent = currentLang === 'hi'
+            ? 'पुरुष मरीज → मेल नर्सिंग ऑफिसर (MNO)'
+            : 'Male Patient → Male Nursing Officer (MNO)';
+        } else {
+          el.textContent = currentLang === 'hi'
+            ? 'महिला मरीज → फीमेल नर्सिंग ऑफिसर (FNO)'
+            : 'Female Patient → Female Nursing Officer (FNO)';
+        }
+      }
+
+      function updatePricing() {
+        const dist = parseFloat(byId('distanceSlider').value);
+        const rideCharge = dist <= 2 ? 0 : Math.round((dist - 2) * 25);
+        const nightCharge = isNightMode ? 150 : 0;
+        totalAmount = procedurePrice + durationExtra + rideCharge + nightCharge;
+
+        byId('distanceValueBadge').textContent = `${dist.toFixed(1)} km`;
+        byId('sumProcedure').textContent = `₹${procedurePrice + durationExtra}`;
+        byId('sumRide').textContent = rideCharge === 0 ? 'FREE' : `₹${rideCharge}`;
+        byId('sumRide').className = rideCharge === 0 ? 'font-bold text-emerald-600' : 'font-bold text-slate-800';
+        byId('sumNight').textContent = `₹${nightCharge}`;
+        byId('sumTotal').textContent = `₹${totalAmount}`;
+        byId('qrAmountText').textContent = `₹${totalAmount}`;
+        byId('refuseChargeAmount').textContent = `₹${Math.round(totalAmount * 0.2)}`;
+      }
+
+      function sendChat() {
+        const input = byId('chatInput');
+        const text = input.value.trim();
+        if (!text) return;
+        const box = byId('chatMessages');
+        const msg = document.createElement('div');
+        msg.className = "bg-tealMed text-white p-2.5 rounded-2xl rounded-tr-none max-w-[80%] ml-auto";
+        msg.textContent = text;
+        box.appendChild(msg);
+        input.value = '';
+        box.scrollTop = box.scrollHeight;
+      }
+
+      // Bind Login Screen Controls
+      byId('loginLangBtn').addEventListener('click', toggleLanguage);
+      byId('langToggle').addEventListener('click', toggleLanguage);
+      byId('loginRolePatient').addEventListener('click', () => setLoginRole('patient'));
+      byId('loginRoleNurse').addEventListener('click', () => setLoginRole('nurse'));
+      byId('topSkipBtn').addEventListener('click', skipOtpLogin);
+      byId('skipForNowBtn').addEventListener('click', skipOtpLogin);
+      byId('otpStepSkipBtn').addEventListener('click', skipOtpLogin);
+      byId('sendOtpBtn').addEventListener('click', sendLoginOtp);
+      byId('resendOtpBtn').addEventListener('click', sendLoginOtp);
+      byId('verifyLoginOtpBtn').addEventListener('click', verifyLoginOtp);
+      byId('logoutBtn').addEventListener('click', logoutToOtp);
+
+      // Auto-focus OTP digits
+      document.querySelectorAll('.login-otp-digit').forEach((input, idx, arr) => {
+        input.addEventListener('input', () => {
+          input.value = input.value.replace(/\D/g, '').slice(0, 1);
+          if (input.value && idx < arr.length - 1) arr[idx + 1].focus();
+        });
+        input.addEventListener('keydown', (e) => {
+          if (e.key === 'Backspace' && !input.value && idx > 0) arr[idx - 1].focus();
+        });
+      });
+
+      // Patient Help Active / Deactive Controls
+      byId('patientHelpActiveBtn').addEventListener('click', () => setPatientHelpStatus(true));
+      byId('patientHelpInactiveBtn').addEventListener('click', () => setPatientHelpStatus(false));
+      window.addEventListener('storage', (event) => {
+        if (event.key === PATIENT_HELP_STATUS_KEY) {
+          patientHelpIsActive = event.newValue === 'active';
+          renderPatientHelpStatus();
+        }
+      });
+
+      // Header Tabs & Night Toggle
+      byId('tabPatient').addEventListener('click', () => switchProfile('patient'));
+      byId('tabNurse').addEventListener('click', () => switchProfile('nurse'));
+      byId('nightToggleBtn').addEventListener('click', () => {
+        isNightMode = !isNightMode;
+        const btn = byId('nightToggleBtn');
+        const icon = byId('nightIcon');
+        const txt = byId('nightStatusText');
+        if (isNightMode) {
+          btn.classList.add('bg-amber-400/30', 'border-amber-200');
+          icon.textContent = '🌙';
+          txt.textContent = translations[currentLang].nightOn;
+        } else {
+          btn.classList.remove('bg-amber-400/30', 'border-amber-200');
+          icon.textContent = '☀️';
+          txt.textContent = translations[currentLang].nightOff;
+        }
+        updatePricing();
+      });
+
+      // Patient View: Gender Match
+      byId('btnMale').addEventListener('click', () => {
+        patientGender = 'M';
+        byId('btnMale').className = "px-2.5 py-1 rounded-lg text-[11px] font-bold bg-[#0284C7] text-white transition cursor-pointer";
+        byId('btnFemale').className = "px-2.5 py-1 rounded-lg text-[11px] font-bold text-slate-600 transition cursor-pointer";
+        updateGenderText();
+      });
+      byId('btnFemale').addEventListener('click', () => {
+        patientGender = 'F';
+        byId('btnFemale').className = "px-2.5 py-1 rounded-lg text-[11px] font-bold bg-pink-600 text-white transition cursor-pointer";
+        byId('btnMale').className = "px-2.5 py-1 rounded-lg text-[11px] font-bold text-slate-600 transition cursor-pointer";
+        updateGenderText();
+      });
+
+      // Patient View: Procedure Chips
+      document.querySelectorAll('.proc-chip').forEach((chip) => {
+        chip.addEventListener('click', () => {
+          document.querySelectorAll('.proc-chip').forEach((c) => {
+            c.className = "proc-chip text-left p-2 rounded-xl text-[10px] font-bold border-2 border-slate-200 bg-slate-50 text-slate-700 transition cursor-pointer";
+          });
+          chip.className = "proc-chip text-left p-2 rounded-xl text-[10px] font-bold border-2 border-[#0D9488] bg-teal-50 text-[#0D9488] transition cursor-pointer";
+          procedurePrice = parseInt(chip.dataset.price, 10) || 250;
+          updatePricing();
+        });
+      });
+
+      // Patient View: Patient Type Chips (multi-select toggle)
+      document.querySelectorAll('.type-chip').forEach((chip) => {
+        chip.addEventListener('click', () => {
+          const active = chip.classList.contains('bg-teal-50');
+          if (active) {
+            chip.className = "type-chip p-2 rounded-lg border-2 border-slate-200 bg-slate-50 text-slate-700 font-semibold transition cursor-pointer";
+          } else {
+            chip.className = "type-chip p-2 rounded-lg border-2 border-[#0D9488] bg-teal-50 text-[#0D9488] font-bold transition cursor-pointer";
+          }
+        });
+      });
+
+      // Patient View: Duration Buttons
+      document.querySelectorAll('.dur-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.dur-btn').forEach((b) => {
+            b.className = "dur-btn py-2 px-1 rounded-xl text-[10px] font-bold border-2 bg-slate-50 border-slate-200 text-slate-600 transition cursor-pointer";
+          });
+          btn.className = "dur-btn py-2 px-1 rounded-xl text-[10px] font-bold border-2 bg-teal-50 border-tealMed text-tealMed transition cursor-pointer";
+          durationExtra = parseInt(btn.dataset.extra, 10) || 0;
+          updatePricing();
+        });
+      });
+
+      // Patient View: Distance Slider & Medicine Toggle
+      byId('distanceSlider').addEventListener('input', updatePricing);
+      byId('medToggleBtn').addEventListener('click', () => {
+        medAvailable = !medAvailable;
+        const btn = byId('medToggleBtn');
+        btn.textContent = medAvailable ? "YES" : "NO";
+        btn.className = medAvailable
+          ? "px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-600 text-white transition cursor-pointer"
+          : "px-3 py-1.5 rounded-lg text-xs font-bold bg-rose-600 text-white transition cursor-pointer";
+      });
+
+      // Patient View: File Uploads
+      byId('rxFileInput').addEventListener('change', (e) => {
+        if (e.target.files.length) {
+          byId('rxUploadLabel').textContent = '✓ Rx Attached';
+          showToast('Prescription photo attached!');
+        }
+      });
+      byId('ptProcFileInput').addEventListener('change', (e) => {
+        if (e.target.files.length) {
+          byId('ptProcPhotoLabel').textContent = '✓ Photo Added';
+          showToast('Procedure photo uploaded!');
+        }
+      });
+
+      // Patient View: OTP, Payment, Confirm, Call/SMS, Refuse, Review
+      byId('patientOtpBtn').addEventListener('click', () => {
+        otpTarget = 'patient';
+        openModal('otpModal');
+      });
+      byId('payOnlineBtn').addEventListener('click', () => {
+        updatePricing();
+        openModal('qrModal');
+      });
+      byId('payCashBtn').addEventListener('click', () => {
+        showToast('Cash Payment Selected (Direct to NO).');
+      });
+      byId('confirmBookingBtn').addEventListener('click', () => {
+        showToast(`Booking Confirmed! Total: ₹${totalAmount}. NO will reach in 30 min.`);
+      });
+      byId('ptCallSmsBtn').addEventListener('click', () => {
+        showToast('After Calling/SMS: Within 30 minutes NO present.');
+      });
+      byId('ptRefuseBtn').addEventListener('click', () => {
+        updatePricing();
+        openModal('refuseModal');
+      });
+      document.querySelectorAll('.rev-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.rev-btn').forEach((b) => {
+            b.className = "rev-btn py-2 rounded-xl text-xs font-bold border border-slate-200 bg-slate-50 transition cursor-pointer";
+          });
+          btn.className = "rev-btn py-2 rounded-xl text-xs font-bold border border-tealMed bg-teal-50 text-tealMed transition cursor-pointer";
+          showToast(`Thank you for rating: ${btn.dataset.rating}!`);
+        });
+      });
+
+      // Nursing Officer View Controls
+      byId('noGenderSelect').addEventListener('change', (e) => {
+        const g = e.target.value;
+        if (g === 'M') {
+          byId('jobGenderBadge').textContent = 'Male Pt. → MNO';
+          byId('jobPatientName').textContent = 'Ramesh Verma (Old Age)';
+          byId('detailPtName').textContent = 'Ramesh Verma';
+        } else {
+          byId('jobGenderBadge').textContent = 'Female Pt. → FNO';
+          byId('jobPatientName').textContent = 'Sunita Devi (Post Op)';
+          byId('detailPtName').textContent = 'Sunita Devi';
+        }
+      });
+
+      byId('acceptJobBtn').addEventListener('click', () => {
+        byId('activeTimerCard').classList.remove('hidden');
+        byId('jobStatusBadge').textContent = 'Status: Accepted • En Route';
+        byId('jobStatusBadge').className = 'text-[10px] font-bold text-emerald-600 mt-1';
+        showToast('Job Accepted! 30-Min Arrival SLA started.');
+        if (timerInterval) clearInterval(timerInterval);
+        let secs = 30 * 60;
+        byId('slaCountdown').textContent = '30:00';
+        timerInterval = setInterval(() => {
+          secs = Math.max(0, secs - 1);
+          const m = String(Math.floor(secs / 60)).padStart(2, '0');
+          const s = String(secs % 60).padStart(2, '0');
+          byId('slaCountdown').textContent = `${m}:${s}`;
+        }, 1000);
+      });
+
+      byId('noVerifyArrivalBtn').addEventListener('click', () => {
+        otpTarget = 'nurse';
+        byId('otpModalDescription').textContent = 'Enter the 4-digit arrival OTP (Demo: 1234).';
+        byId('modalOtpInput').value = '';
+        byId('modalOtpInput').placeholder = '1234';
+        openModal('otpModal');
+      });
+
+      byId('noProcFileInput').addEventListener('change', (e) => {
+        if (e.target.files.length) {
+          byId('noProcPhotoLabel').textContent = 'Photo Uploaded ✓';
+          showToast('Procedure photo uploaded by Nursing Officer!');
+        }
+      });
+
+      byId('markCompletedBtn').addEventListener('click', () => {
+        // Demo flow: generate patient completion OTP, then ask nurse to enter it.
+        completionOtp = String(Math.floor(1000 + Math.random() * 9000));
+        byId('completionOtpPatientCode').textContent = completionOtp;
+        byId('completionOtpPatientCard').classList.remove('hidden');
+        otpTarget = 'completion';
+        byId('otpModalDescription').textContent = 'Patient ke paas dikhaya gaya 4-digit Completion OTP nursing staff yahan type karein.';
+        byId('modalOtpInput').value = '';
+        byId('modalOtpInput').placeholder = 'Completion OTP';
+        openModal('otpModal');
+      });
+
+      byId('noRefuseBtn').addEventListener('click', () => {
+        updatePricing();
+        openModal('refuseModal');
+      });
+      byId('viewPatientDetailsBtn').addEventListener('click', () => openModal('patientDetailsModal'));
+      byId('noShowQrBtn').addEventListener('click', () => {
+        updatePricing();
+        openModal('qrModal');
+      });
+      byId('noMsgBtn').addEventListener('click', () => openModal('chatDrawer'));
+
+      // Bottom Bar
+      byId('bottomMsgBtn').addEventListener('click', () => openModal('chatDrawer'));
+      byId('bottomCallBtn').addEventListener('click', () => {
+        showToast('After Calling/SMS: Within 30 minutes NO present.');
+      });
+
+      // Modal Action Buttons
+      byId('confirmModalOtpBtn').addEventListener('click', () => {
+        const enteredOtp = byId('modalOtpInput').value.trim();
+
+        if (otpTarget === 'completion') {
+          if (enteredOtp !== completionOtp) {
+            showToast('Wrong OTP. Patient se sahi OTP poochhein.');
+            byId('modalOtpInput').focus();
+            return;
+          }
+          closeModal('otpModal');
+          if (timerInterval) clearInterval(timerInterval);
+          byId('activeTimerCard').classList.add('hidden');
+          byId('jobStatusBadge').textContent = 'Status: Procedure Completed • OTP Verified ✓';
+          byId('jobStatusBadge').className = 'text-[10px] font-bold text-tealMed mt-1';
+          completionOtp = null;
+          byId('completionOtpPatientCard').classList.add('hidden');
+          setPatientHelpStatus(false);
+          showToast('OTP verified. Treatment completed and patient set to DEACTIVE.');
+          return;
+        }
+
+        if (otpTarget === 'nurse' && enteredOtp !== '1234') {
+          showToast('Demo arrival OTP 1234 enter karein.');
+          return;
+        }
+        closeModal('otpModal');
+        if (otpTarget === 'patient') {
+          byId('patientOtpBadge').classList.remove('hidden');
+        }
+        showToast('OTP Verified Successfully!');
+      });
+
+      byId('confirmRefuseBtn').addEventListener('click', () => {
+        closeModal('refuseModal');
+        byId('jobStatusBadge').textContent = 'Status: Refused (20% Fee Applied)';
+        byId('jobStatusBadge').className = 'text-[10px] font-bold text-rose-600 mt-1';
+        showToast(`Procedure Refused. 20% fee (₹${Math.round(totalAmount * 0.2)}) recorded.`);
+      });
+
+      // Close Buttons (data-close="modalId")
+      document.querySelectorAll('[data-close]').forEach((btn) => {
+        btn.addEventListener('click', () => closeModal(btn.dataset.close));
+      });
+
+      // Chat Send
+      byId('sendChatBtn').addEventListener('click', sendChat);
+      byId('chatInput').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') sendChat();
+      });
+
+      // Initialize UI
+      renderPatientHelpStatus();
+      updatePricing();
+    });
+  </script>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const $ = id => document.getElementById(id);
+  const STORE = 'patientHomeCareDemoJobsV2';
+  const ROLE_STORE = 'patientHomeCareRolesV2';
+  const NURSE_ACTIVE = 'patientHomeCareNurseActiveV2';
+  let chosenNurse = {name:'Amit Verma', gender:'M'};
+  let patientCoords = null;
+  let acceptedJob = false;
+  let activeJob = null;
+  let completionRequested = false;
+  const read = (key, fallback) => { try { return JSON.parse(localStorage.getItem(key)) ?? fallback; } catch (_) { return fallback; } };
+  const write = (key, value) => localStorage.setItem(key, JSON.stringify(value));
+  const roleMap = read(ROLE_STORE, {});
+  const getRole = () => window.__phcRole || null;
+  const toast = msg => { const t=$('toast'); if(t){t.textContent=msg;t.classList.remove('hidden');setTimeout(()=>t.classList.add('hidden'),2800);} };
+
+  // Account role is fixed to the mobile number after first verified registration.
+  function roleCheck(role) {
+    const mobile = ($('loginMobileInput')?.value || '').replace(/\D/g,'');
+    if (mobile.length !== 10) return true;
+    const saved = roleMap[mobile];
+    if (saved && saved !== role) { toast('Is mobile number par pehle '+(saved==='patient'?'Patient':'Nursing Staff')+' account bana hua hai.'); return false; }
+    return true;
+  }
+  function enterRole(role) {
+    const mobile = ($('loginMobileInput')?.value || '').replace(/\D/g,'');
+    if (mobile.length === 10) { roleMap[mobile] = role; write(ROLE_STORE, roleMap); }
+    window.__phcRole = role;
+    $('roleSwitcher')?.classList.add('hidden');
+    if(role==='patient') {
+      $('patientView')?.classList.remove('hidden'); $('nurseView')?.classList.add('hidden');
+      const mobile=($('loginMobileInput')?.value||'').replace(/\D/g,'');
+      if(mobile.length===10 && $('patientMobileInput')) $('patientMobileInput').value=mobile;
+      $('patientOtpBadge')?.classList.remove('hidden');
+    } else { $('nurseView')?.classList.remove('hidden'); $('patientView')?.classList.add('hidden'); }
+    const active = localStorage.getItem(NURSE_ACTIVE) !== 'false';
+    renderNurseAvailability(active);
+    refreshJobForNurse();
+  }
+  // Enforce the one-role-per-mobile rule before the original demo login handlers run.
+  $('verifyLoginOtpBtn')?.addEventListener('click', (event) => { if (!roleCheck(window.__phcSelectedRole || 'patient')) { event.preventDefault(); event.stopImmediatePropagation(); } }, true);
+  $('sendOtpBtn')?.addEventListener('click', (event) => { if (!roleCheck(window.__phcSelectedRole || 'patient')) { event.preventDefault(); event.stopImmediatePropagation(); } }, true);
+  ['topSkipBtn','skipForNowBtn','otpStepSkipBtn'].forEach(id => $(id)?.addEventListener('click', (event) => { if (!roleCheck(window.__phcSelectedRole || 'patient')) { event.preventDefault(); event.stopImmediatePropagation(); } }, true));
+
+  // Wrap existing login success paths so role is saved and the other dashboard is inaccessible.
+  const oldVerify = $('verifyLoginOtpBtn');
+  oldVerify?.addEventListener('click', () => { if (!roleCheck(window.__phcSelectedRole || 'patient')) return; setTimeout(()=>enterRole(window.__phcSelectedRole || 'patient'),0); });
+  const oldSkip = $('skipForNowBtn');
+  oldSkip?.addEventListener('click', () => { if (!roleCheck(window.__phcSelectedRole || 'patient')) return; setTimeout(()=>enterRole(window.__phcSelectedRole || 'patient'),0); });
+  $('loginRolePatient')?.addEventListener('click',()=>{window.__phcSelectedRole='patient';});
+  $('loginRoleNurse')?.addEventListener('click',()=>{window.__phcSelectedRole='nurse';});
+  // Check whether the same phone number already belongs to the opposite role when sending OTP.
+  $('sendOtpBtn')?.addEventListener('click',()=>{ roleCheck(window.__phcSelectedRole || 'patient'); });
+  // The quick Skip buttons are retained for UI preview only; production authentication will replace them.
+
+  function filterNursesByPatientChoice(gender){
+    const available=[...document.querySelectorAll('.nurse-choice')].filter(btn=>btn.dataset.gender===gender);
+    document.querySelectorAll('.nurse-choice').forEach(btn=>btn.classList.toggle('hidden',btn.dataset.gender!==gender));
+    if(available.length){available[0].click();}else{chosenNurse=null;if($('selectedNurseNote'))$('selectedNurseNote').textContent='Is gender ka active staff abhi available nahi hai.';}
+  }
+  $('btnMale')?.addEventListener('click',()=>filterNursesByPatientChoice('M'));
+  $('btnFemale')?.addEventListener('click',()=>filterNursesByPatientChoice('F'));
+
+  document.querySelectorAll('.nurse-choice').forEach(btn=>btn.addEventListener('click',()=>{
+    document.querySelectorAll('.nurse-choice').forEach(b=>{b.classList.remove('border-2','border-teal-500');b.classList.add('border','border-slate-200');});
+    btn.classList.remove('border','border-slate-200');btn.classList.add('border-2','border-teal-500');
+    chosenNurse={name:btn.dataset.nurse,gender:btn.dataset.gender};
+    if($('selectedNurseNote')) $('selectedNurseNote').textContent='Selected: '+chosenNurse.name;
+  }));
+
+  $('patientLocationBtn')?.addEventListener('click',()=>{
+    if(!navigator.geolocation){toast('Is device par GPS available nahi hai.');return;}
+    $('patientLocationStatus').textContent='Location mil rahi hai…';
+    navigator.geolocation.getCurrentPosition(pos=>{
+      patientCoords={latitude:pos.coords.latitude,longitude:pos.coords.longitude,accuracy:pos.coords.accuracy};
+      $('patientLocationStatus').textContent='✓ Location captured (±'+Math.round(pos.coords.accuracy)+' m)';
+      toast('Patient location mil gayi.');
+    },()=>{ $('patientLocationStatus').textContent='Location permission nahi mili. Address manually bharein.'; toast('Location permission allow karein.'); },{enableHighAccuracy:true,timeout:20000,maximumAge:0});
+  });
+
+  function renderNurseAvailability(active){
+    const badge=$('nurseAvailabilityBadge'); if(!badge)return;
+    badge.textContent=active?'ACTIVE':'DEACTIVE';
+    badge.className=active?'text-[10px] font-extrabold rounded-full px-2.5 py-1 bg-emerald-100 text-emerald-700':'text-[10px] font-extrabold rounded-full px-2.5 py-1 bg-slate-200 text-slate-600';
+    $('nurseActiveBtn')?.classList.toggle('ring-2',active); $('nurseInactiveBtn')?.classList.toggle('ring-2',!active);
+  }
+  $('noGenderSelect')?.addEventListener('change',()=>refreshJobForNurse());
+  $('nurseActiveBtn')?.addEventListener('click',()=>{localStorage.setItem(NURSE_ACTIVE,'true');renderNurseAvailability(true);refreshJobForNurse();toast('Aap ACTIVE hain. Nayi jobs mil sakti hain.');});
+  $('nurseInactiveBtn')?.addEventListener('click',()=>{localStorage.setItem(NURSE_ACTIVE,'false');renderNurseAvailability(false);$('jobRequestsSection')?.classList.add('hidden');toast('Aap DEACTIVE hain. Nayi jobs nahi milengi.');});
+
+  function refreshJobForNurse(){
+    const jobs=read(STORE,[]); const staffGender=$('noGenderSelect')?.value || 'M';
+    const pending=jobs.find(j=>j.status==='pending' && j.gender===staffGender);
+    const active=localStorage.getItem(NURSE_ACTIVE)!=='false';
+    const section=$('jobRequestsSection'); if(!section)return;
+    if(!active||!pending){section.classList.add('hidden');return;}
+    activeJob=pending; acceptedJob=false; section.classList.remove('hidden');
+    $('jobPatientName').textContent='New nearby patient request';
+    $('jobProcedureText').textContent='Procedure details available after accepting';
+    $('jobStatusBadge').textContent='Status: New request';
+    $('jobGenderBadge').textContent=pending.gender==='M'?'Male Nursing Staff':'Female Nursing Staff';
+    $('viewPatientDetailsBtn').disabled=true; $('viewPatientDetailsBtn').classList.add('opacity-40');
+    $('confirmAcceptedJobBtn').classList.add('hidden'); $('acceptJobBtn').classList.remove('hidden');
+  }
+  $('acceptJobBtn')?.addEventListener('click',()=>{
+    const jobs=read(STORE,[]); const idx=jobs.findIndex(j=>j.status==='pending');
+    if(idx<0){toast('Abhi koi nayi job available nahi hai.');return;}
+    jobs[idx].status='accepted'; jobs[idx].acceptedAt=Date.now(); write(STORE,jobs); activeJob=jobs[idx]; acceptedJob=true;
+    $('jobPatientName').textContent=activeJob.name;
+    $('jobProcedureText').textContent=activeJob.procedure+' • '+activeJob.address;
+    $('jobStatusBadge').textContent='Status: Accepted — details check karke confirm karein';
+    $('viewPatientDetailsBtn').disabled=false; $('viewPatientDetailsBtn').classList.remove('opacity-40');
+    $('confirmAcceptedJobBtn').classList.remove('hidden'); $('acceptJobBtn').classList.add('hidden');
+    $('detailPtName').textContent=activeJob.name;
+    const detailMobile=document.querySelector('#patientDetailsModal');
+    if(detailMobile){ const spans=detailMobile.querySelectorAll('span'); if(spans[1])spans[1].textContent=activeJob.mobile; if(spans[2])spans[2].textContent=activeJob.address; }
+    toast('Job accept ho gayi. Ab details dekhkar confirm karein.');
+  });
+  $('confirmAcceptedJobBtn')?.addEventListener('click',()=>{
+    if(!activeJob||!acceptedJob)return;
+    const jobs=read(STORE,[]); const j=jobs.find(x=>x.id===activeJob.id); if(j)j.status='confirmed'; write(STORE,jobs);
+    $('jobStatusBadge').textContent='Status: Confirmed — visit start';
+    $('activeTimerCard').classList.remove('hidden');
+    toast('Job confirm ho gayi. Patient ke address par visit karein.');
+  });
+
+  $('confirmBookingBtn')?.addEventListener('click',()=>{
+    const name=$('patientNameInput')?.value.trim();
+    const mobile=$('patientMobileInput')?.value.replace(/\D/g,'');
+    const address=$('patientAddressInput')?.value.trim();
+    const proc=document.querySelector('.proc-chip.border-\\[\\#0D9488\\]') || document.querySelector('.proc-chip');
+    const procedure=proc?.textContent.trim()||'Nursing Procedure';
+    if(!name||mobile.length!==10||!address){toast('Naam, 10-digit mobile aur poora address zaroor bharein.');return;}
+    if(!$('rxFileInput')?.files?.length){toast('Doctor ka prescription upload karein.');return;}
+    if(!chosenNurse){toast('Pehle Nursing Staff select karein.');return;}
+    if(chosenNurse.gender!==$('noGenderSelect')?.value && false) return;
+    const jobs=read(STORE,[]);
+    if(jobs.some(j=>['pending','accepted','confirmed'].includes(j.status))){toast('Aapki ek booking pehle se process mein hai.');return;}
+    const job={id:'job_'+Date.now(),name,mobile,address,procedure,gender:chosenNurse.gender,nurse:chosenNurse.name,coords:patientCoords,rxAttached:!!$('rxFileInput')?.files?.length,status:'pending',createdAt:Date.now()};
+    jobs.push(job);write(STORE,jobs);
+    toast('Booking request submit ho gayi. Nearby active Nursing Staff ko job milegi.');
+  });
+
+  // Patient completion code is only a local demo placeholder. Real SMS OTP is connected later through Fast2SMS + Supabase.
+  const oldMark=$('markCompletedBtn');
+  oldMark?.addEventListener('click',()=>{completionRequested=true;toast('Demo OTP screen: asli SMS Fast2SMS + Supabase connect hone ke baad aayega.');});
+  $('confirmModalOtpBtn')?.addEventListener('click',()=>{
+    if(!completionRequested)return;
+    setTimeout(()=>{
+      if(!$('otpModal')?.classList.contains('hidden'))return;
+      const jobs=read(STORE,[]);
+      const current=jobs.find(j=>j.status==='accepted'||j.status==='confirmed');
+      if(current){current.status='completed';write(STORE,jobs);activeJob=null;acceptedJob=false;completionRequested=false;refreshJobForNurse();toast('Treatment completed. Nursing Staff ab next job le sakta hai.');}
+    },40);
+  });
+  // Ensure the opposite role tab can never be used after login.
+  const originalSwitch=window.switchProfile;
+  $('tabPatient')?.addEventListener('click',()=>{if(getRole()==='nurse'){toast('Nursing Staff account mein Patient profile nahi khul sakti.');}});
+  $('tabNurse')?.addEventListener('click',()=>{if(getRole()==='patient'){toast('Patient account mein Nursing Staff profile nahi khul sakti.');}});
+
+  renderNurseAvailability(localStorage.getItem(NURSE_ACTIVE)!=='false');
+  filterNursesByPatientChoice('M');
+});
+</script>
+
+</body>
+</html>
